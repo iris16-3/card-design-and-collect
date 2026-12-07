@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardverse — Little Collection Game</title>
+<style>
+:root{--bg:#fff8f5;--paper:#fff;--ink:#69546e;--muted:#a58fa8;--pink:#e7b8d0;--line:#f0e1eb;--shadow:0 12px 34px #8d668014;--rarity:#d9c6e7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#fcecf3 0,transparent 32%),radial-gradient(circle at 95% 10%,#eee8fb 0,transparent 30%),var(--bg);color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}button{border:0;cursor:pointer;color:inherit}button:disabled{opacity:.45;cursor:not-allowed}
+.app{max-width:1250px;margin:auto;padding:22px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.brandmark{width:48px;height:48px;border-radius:17px;background:linear-gradient(135deg,#f6d6e6,#e4dafa);display:grid;place-items:center;font-size:25px;box-shadow:var(--shadow)}.brand h1{font-size:22px;margin:0;letter-spacing:1.5px;color:#806486}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.top-actions{display:flex;gap:8px;align-items:center}.pill{background:#fff;padding:10px 14px;border-radius:999px;box-shadow:0 4px 14px #8d66800c;font-size:13px}
+.shell{background:#ffffffb8;border:1px solid #fff;border-radius:28px;padding:18px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}.tabs{display:flex;gap:8px;background:#f7eff5;padding:6px;border-radius:999px;width:max-content;max-width:100%;margin-bottom:18px}.tab{padding:10px 20px;border-radius:999px;background:transparent;color:#9b849d;font-weight:700}.tab.active{background:#fff;color:#805f86;box-shadow:0 3px 12px #8d668015}
+h2{margin:0 0 5px;font-size:24px;color:#775d7e}h3{margin:0 0 10px;font-size:17px;color:#806486}p{color:var(--muted);line-height:1.5;margin:5px 0}.muted{color:var(--muted);font-size:13px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #e7c7dd;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}.cardbox,.panel,.set-tile{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 6px 20px #8d66800b}.set-tile{cursor:pointer;transition:.18s}.set-tile:hover,.cardbox:hover{transform:translateY(-2px)}
+.set-swatch{height:76px;border-radius:15px;margin-bottom:12px;display:grid;place-items:center;font-size:28px}.btn{background:#e9bfd4;color:#684e68;padding:11px 16px;border-radius:999px;font-weight:750;box-shadow:0 4px 12px #d9a8c122;transition:.15s}.btn:hover{filter:brightness(.98);transform:translateY(-1px)}.btn.secondary{background:#f1eafa;color:#765f87}.btn.soft{background:#fff;border:1px solid var(--line);box-shadow:none}.btn.danger{background:#fae3e5;color:#a65d69}.btn.small{padding:7px 11px;font-size:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.row.wrap{flex-wrap:wrap}.stack{display:flex;flex-direction:column;gap:12px}input,textarea,select{width:100%;padding:11px 13px;border:1px solid #eadce8;border-radius:13px;background:#fff;color:var(--ink);outline:none}input:focus,textarea:focus,select:focus{border-color:#d4a9cb;box-shadow:0 0 0 3px #f8eaf3}textarea{min-height:85px;resize:vertical}label{font-size:12px;font-weight:800;color:#917a95;display:block;margin-bottom:6px}.field{margin-bottom:12px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tag{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:#f5edf8;color:#90749a;font-size:11px;font-weight:800}.tag.Basic{background:#f0f0f2;color:#777}.tag.Rare{background:#e4f1fc;color:#4d8ebc}.tag.Epic{background:#eee5fb;color:#9365bc}.tag.Stellar{background:#fbf1d8;color:#ad8735}.tag.Mystical{background:linear-gradient(90deg,#f9e2f1,#e8e0fb,#dff4f3);color:#9366a3}.tag.Exclusive{background:linear-gradient(110deg,#080808,#b51224,#080808);color:#fff;border:1px solid #9d0c1c}
+.progress{height:8px;border-radius:99px;background:#f2eaf2;overflow:hidden}.progress span{display:block;height:100%;background:#caa6d0;border-radius:99px}.card-preview{width:min(100%,265px);margin:auto;background:white;border:5px solid var(--rarity,#d9c6e7);border-radius:22px;padding:8px;box-shadow:0 12px 25px #70537b18}.card-face{aspect-ratio:5/7;border-radius:14px;background:linear-gradient(145deg,#f8eaf5,#e9e7fa);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;overflow:hidden;position:relative}.card-face:before{content:"";position:absolute;inset:10px;border:1px solid #ffffffa6;border-radius:10px;pointer-events:none}.card-face .art-symbol{font-size:58px;margin-bottom:10px}.card-face strong{font-size:19px;color:#775d85}.card-face small{color:#9b86a3;margin-top:5px}.card-meta{padding:9px 5px 3px}.card-meta .row{font-size:11px;color:#a18ca5}.card-controls{display:flex;gap:8px;margin:12px auto 0;width:min(100%,265px)}.card-controls button{flex:1}
+.inventory-card{cursor:pointer}.inventory-card .mini-art{height:155px;border-radius:13px;display:grid;place-items:center;font-size:43px;margin-bottom:9px;border:4px solid var(--rarity);background:linear-gradient(145deg,#fbecf5,#e9e7fa)}.quantity{background:#806486;color:white;border-radius:99px;padding:4px 8px;font-size:11px;font-weight:800}
+.empty{padding:35px 15px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #e8d8e7;border-radius:18px}.modal-backdrop{position:fixed;inset:0;background:#4b385477;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.modal-backdrop.show{display:flex}.modal{background:#fffafd;border-radius:25px;padding:22px;max-width:540px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 70px #3b284544;position:relative}.star-close{width:38px;height:38px;border-radius:50%;background:#f4e6f2;color:#916d9b;font-size:23px;display:grid;place-items:center}hr{border:0;border-top:1px solid var(--line);margin:14px 0}.notice{padding:11px 13px;border-radius:13px;background:#f6f0fa;color:#8a7194;font-size:12px}.account-hero{text-align:center;padding:20px 15px}.account-hero .bigstar{font-size:46px}.account-form{max-width:450px;margin:auto}.shop-card{display:flex;gap:13px;align-items:center}.shop-icon{width:70px;height:90px;border-radius:13px;background:linear-gradient(145deg,#f9e5f1,#e5e2fa);display:grid;place-items:center;font-size:30px;border:3px solid #d9b9d9;flex-shrink:0}
+.hidden{display:none!important}.editor{display:grid;grid-template-columns:205px minmax(300px,1fr) 230px;gap:12px;align-items:start}.editor-panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:12px;min-width:0}.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tool{padding:9px 5px;border-radius:11px;background:#f7eff8;color:#806486;font-size:12px;font-weight:750}.tool:hover{background:#efe2f2}.canvas-wrap{background:#f3edf4;border-radius:18px;padding:18px;display:flex;justify-content:center;align-items:flex-start;min-height:570px;overflow:auto}.design-svg{width:min(100%,390px);height:auto;background:transparent;touch-action:none;overflow:visible}.design-svg .obj{cursor:move}.design-svg .selected-outline{fill:none;stroke:#9b73bd;stroke-width:3;stroke-dasharray:9 6;pointer-events:none}.design-svg .resize-handle{fill:#fff;stroke:#9b73bd;stroke-width:3;cursor:nwse-resize}.layer-list{display:flex;flex-direction:column;gap:5px;max-height:240px;overflow:auto}.layer{padding:8px;border-radius:9px;background:#faf6fa;font-size:11px;display:flex;justify-content:space-between;cursor:pointer}.layer.active{background:#eee2f4;outline:1px solid #d8c0e4}.prop-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}.prop-row .field{min-width:0}.prop-row input{padding:8px}.editor-heading{margin:0 0 9px;font-size:13px}.editor-toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}.editor-toolbar .btn{padding:8px 12px;font-size:12px}.editor-status{font-size:11px;color:#9b849d;margin-top:8px;min-height:16px}
+
+.inventory-art{height:190px;border:4px solid var(--rarity);border-radius:13px;overflow:hidden;background:transparent;display:flex;align-items:center;justify-content:center}
+.inventory-art .artwork-svg,.viewer-art .artwork-svg{width:100%;height:100%;display:block}
+.inventory-art .blank-art,.viewer-art .blank-art{width:100%;height:100%;background:transparent}
+.viewer-art{aspect-ratio:5/7;border-radius:14px;overflow:hidden;position:relative;background:transparent}
+.shop-art{height:155px}
+
+footer{text-align:center;color:#b39db2;font-size:11px;padding:18px}
+@media(max-width:900px){.editor{grid-template-columns:180px minmax(250px,1fr)}.editor-right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.canvas-wrap{min-height:450px}}
+@media(max-width:620px){.app{padding:12px}.shell{padding:13px}.topbar{align-items:flex-start}.top-actions{flex-direction:column;align-items:flex-end}.brand h1{font-size:19px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:1fr}.editor{grid-template-columns:1fr}.editor-left{order:1}.editor-center{order:0}.editor-right{order:2;grid-column:auto;display:block}.canvas-wrap{min-height:0;padding:12px}.design-svg{width:min(100%,340px)}}
+
+.reveal-count{font-size:12px;letter-spacing:2px;color:var(--muted);font-weight:800;margin:8px 0 12px}
+.reveal-card{width:min(74vw,250px);aspect-ratio:2/3;margin:0 auto;border:5px solid var(--rarity,#d7c4e7);border-radius:18px;background:#fff;box-shadow:0 16px 34px rgba(95,65,105,.18);overflow:hidden;position:relative;cursor:pointer;animation:revealPop .35s ease-out;transition:transform .25s,box-shadow .25s}
+.reveal-card:hover{transform:translateY(-3px);box-shadow:0 20px 38px rgba(95,65,105,.24)}
+.reveal-art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#fff,#f8f0fb)}
+.reveal-art .artwork-svg{width:100%;height:100%;display:block}
+.reveal-back-label{position:absolute;bottom:13px;left:0;right:0;text-align:center;font-weight:800;color:#92799b;text-shadow:0 1px white}
+.reveal-info{margin:14px auto 0;max-width:440px}
+.reveal-info h2{margin:8px 0 4px}
+.reveal-duplicate{color:#9872b9;font-weight:800}
+@keyframes revealPop{from{opacity:0;transform:scale(.9) rotate(-3deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+
+/* Cardverse v9: rarity borders, including the prismatic Mystical border */
+.inventory-art{
+ border:4px solid transparent !important;
+ background:linear-gradient(#fff,#fff) padding-box,var(--rarity,#d9c6e7) border-box !important;
+}
+.card-preview{
+ border:5px solid transparent !important;
+ background:linear-gradient(#fff,#fff) padding-box,var(--rarity,#d9c6e7) border-box !important;
+}
+.reveal-card{
+ border:5px solid transparent !important;
+ background:linear-gradient(#fff,#fff) padding-box,var(--rarity,#d9c6e7) border-box !important;
+}
+.ten-preview-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}
+.ten-preview-card{aspect-ratio:5/7;min-width:0;border:4px solid transparent;border-radius:12px;background:linear-gradient(145deg,#fff,#f8f0fb) padding-box,var(--rarity,#d9c6e7) border-box;box-shadow:0 5px 13px #70537b18;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.ten-preview-card .artwork-svg{width:100%;height:100%}
+.ten-preview-card .blank-art{width:100%;height:100%}
+.ten-preview-card:after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;color:#987ca3;font-size:clamp(14px,3vw,26px);text-shadow:0 1px 5px white}
+.ten-preview-stage{cursor:pointer;text-align:center;padding:6px}
+.ten-preview-stage:active .ten-preview-card{transform:scale(.98)}
+.reveal-card{touch-action:manipulation}
+@media(max-width:520px){.ten-preview-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.ten-preview-card{border-width:3px;border-radius:8px}}
+
+
+.collection-meter{border:1px solid var(--line);background:#fff;box-shadow:0 6px 20px #8d66800b;border-radius:20px;padding:14px}
+.collection-meter:hover{transform:translateY(-1px);border-color:#e5c8dd}
+.sort-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.index-group{margin:18px 0 24px}
+.index-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:10px;min-width:0;box-shadow:0 6px 20px #8d66800b}
+.index-card.unlocked{cursor:pointer}.index-card.unlocked:hover{transform:translateY(-2px)}
+.index-art{height:170px;border:4px solid transparent;border-radius:12px;background:linear-gradient(#fff,#fff) padding-box,var(--rarity) border-box;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.index-art .artwork-svg{width:100%;height:100%;display:block}
+.index-card.locked .index-art{background:linear-gradient(#08080c,#08080c) padding-box,var(--rarity) border-box}
+.index-card.locked .index-art span{font-size:64px;font-weight:900;color:#fff;text-shadow:0 3px 15px #ffffff33}
+@media(max-width:620px){.index-art{height:140px}.sort-buttons{width:100%}.sort-buttons .btn{flex:1}}
+
+
+.minigame-board{display:grid;grid-template-columns:repeat(var(--memory-cols,4),minmax(0,1fr));gap:8px;max-width:980px;margin:12px auto}
+.memory-card{aspect-ratio:0.82;border-radius:10px;border:2px solid #222;background:#080808;color:#fff;display:grid;place-items:center;font-size:clamp(20px,3vw,34px);font-weight:900;box-shadow:0 3px 10px #30203a18;overflow:hidden;padding:3px;min-width:0;width:100%;max-width:112px;justify-self:center}
+.memory-card.revealed,.memory-card.matched{background:#fff;border-color:#d9c6e7;color:var(--ink)}
+.memory-card.matched{opacity:.72;box-shadow:0 0 0 3px #bde4c8}
+.memory-card .memory-front{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:12px;gap:5px;overflow:hidden}
+.memory-card .memory-front .artwork-svg{width:100%;height:78%;display:block}
+.memory-card .memory-front b{font-size:11px;line-height:1.15}
+.memory-card:disabled{cursor:default;opacity:1}
+.memory-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.memory-stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+@media(max-width:760px){.minigame-board{gap:5px;margin:10px auto}.memory-card{max-width:none;aspect-ratio:0.78;border-radius:7px;font-size:clamp(16px,4vw,25px);padding:2px}.memory-stat{padding:8px}.memory-stat strong{font-size:16px}}
+
+.premium-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.premium-card,.info-item{background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px}.info-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+</style></head>
+<body><div class="app">
+<header class="topbar"><div class="brand"><div class="brandmark">✦</div><div><h1>CARDVERSE</h1><small>a little world of lovely collections</small></div></div><div class="top-actions"><button class="pill" id="accountPill" onclick="switchAccount()">♡ Guest · Switch</button><button class="pill" id="moneyPill">✦ Stardust</button></div></header>
+<main class="shell"><div class="tabs" id="mainTabs"><button class="tab active" data-mode="play">♡ Play</button><button class="tab" data-mode="create">✿ Create</button></div><section id="appView"></section></main><footer>♡ CARDVERSE · made for collectors ♡</footer></div>
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal" id="modalContent"></div></div>
+<script>
+const KEY="cardverse_prototype_v2";
+const rarityColors={Basic:"#d7d7dc",Rare:"#78b7e5",Epic:"#a989d8",Stellar:"#e3b95e",Mystical:"linear-gradient(135deg,#f2a6d2 0%,#b8a4ed 25%,#91d6e4 50%,#a9dfb8 75%,#f2d47b 100%)",Exclusive:"linear-gradient(135deg,#080808 0%,#b51224 45%,#080808 100%)"};
+const sampleSet={id:"set_celestial",name:"Celestial Collection",secondName:"Volume I",secondColor:"#c39bd2",description:"A collection of mysterious celestial beings.",backSymbol:"✧",cards:[
+{id:1,name:"Astral Guardian",secondName:"The First Light",description:"A guardian born from the stars, watching over the dreams of the universe.",story:"Long before the first dawn, a mysterious light appeared in the endless sky. From that light emerged a guardian, destined to protect the sleeping stars.",rarity:"Mystical",value:500,symbol:"☾",artColor:"#eee4fa",backSymbol:"✦",design:[]},
+{id:2,name:"Moonlight",secondName:"Silent Dreamer",description:"A gentle spirit who wanders beneath the moon.",story:"Under the silver moon, she travels through forgotten dreams.",rarity:"Stellar",value:350,symbol:"☽",artColor:"#fbf0d9",backSymbol:"☾",design:[]},
+{id:3,name:"Star Keeper",secondName:"Little Wanderer",description:"A tiny keeper of distant stars.",story:"Nobody knows where the little keeper came from.",rarity:"Rare",value:100,symbol:"✧",artColor:"#e1f1fc",backSymbol:"✧",design:[]}]};
+function freshState(){return {accounts:[],activeAccountId:null,mode:"play",sets:[structuredClone(sampleSet)],packs:[],nextCardId:4,activeSetId:null,editingCardId:null,packSetupView:"list",packPickerSetId:null,minigameSettings:{16:{pairReward:5,stageReward:50,time:60},32:{pairReward:10,stageReward:120,time:120}},premiumOffers:[],premiumCardSales:[],createTab:"sets"}}
+let state=load();
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(!x)return freshState();if(!Array.isArray(x.accounts))x.accounts=[];if(x.account){x.accounts.push({id:"account_migrated",name:x.account.name||"Collector",money:Number(x.account.money)||0,inventory:x.inventory||{}});x.activeAccountId="account_migrated";delete x.account;delete x.inventory}x.activeAccountId=x.activeAccountId||null;x.sets=x.sets||[structuredClone(sampleSet)];x.packs=Array.isArray(x.packs)?x.packs:[];x.minigameSettings=x.minigameSettings||{16:{pairReward:5,stageReward:50,time:60},32:{pairReward:10,stageReward:120,time:120}};[16,32].forEach(n=>x.minigameSettings[n]=Object.assign({pairReward:n===16?5:10,stageReward:n===16?50:120,time:n===16?60:120},x.minigameSettings[n]||{}));x.premiumOffers=Array.isArray(x.premiumOffers)?x.premiumOffers:[];x.premiumCardSales=Array.isArray(x.premiumCardSales)?x.premiumCardSales:[];
+x.accounts.forEach(a=>{a.packPity=a.packPity||{};a.fragments=Math.max(0,Number(a.fragments)||0);a.dollars=Number(a.dollars)||0;a.stellarFractures=Number(a.stellarFractures)||0;a.radiantInventory=a.radiantInventory||{};a.ownedTitles=a.ownedTitles||[];a.showcase=a.showcase||[];a.equippedTitle=a.equippedTitle||"";a.stats=Object.assign({totalPulls:0,pullsStardust:0,pullsFractures:0,cardsFromStardust:0,cardsFromFractures:0,dollarsSpent:0,cardMatchWins8:0,cardMatchWins16:0},a.stats||{})});x.nextCardId=x.nextCardId||Math.max(1,...x.sets.flatMap(s=>s.cards.map(c=>c.id||0)))+1;x.sets.forEach(s=>s.cards.forEach(c=>{c.design=c.design||[]}));return x}catch(e){return freshState()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));header()}
+function activeAccount(){return state.accounts.find(a=>a.id===state.activeAccountId)||null}
+function inv(){let a=activeAccount();if(!a)return {};a.inventory=a.inventory||{};return a.inventory}
+function money(){return Number(activeAccount()?.money??activeAccount()?.stardust??0)}
+function fragments(){return Number(activeAccount()?.fragments||0)}
+function fractures(){return Number(activeAccount()?.stellarFractures||0)}
+function dollars(){return Number(activeAccount()?.dollars||0)}
+function accountStats(a=activeAccount()){a.radiantInventory=a.radiantInventory||{};a.ownedTitles=a.ownedTitles||[];a.showcase=a.showcase||[];a.equippedTitle=a.equippedTitle||"";a.stats=Object.assign({totalPulls:0,pullsStardust:0,pullsFractures:0,cardsFromStardust:0,cardsFromFractures:0,dollarsSpent:0,cardMatchWins8:0,cardMatchWins16:0},a.stats||{});return a.stats}
+function spendTier(a){let n=Number(accountStats(a).dollarsSpent);return n<=0?"F2P":n>10000?"Whale":n>500?"Heavy Spender":"Light Spender"}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function header(){let a=activeAccount();document.getElementById("accountPill").textContent=a?"♡ "+a.name+" · Switch":"♡ No account · Accounts";document.getElementById("moneyPill").textContent="✦ Stardust "+money().toLocaleString()+" · Premium Shop";document.getElementById("moneyPill").style.display=a?"block":"none"}
+function setMode(m){state.mode=m;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.mode===m));render()}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+function cards(){return state.sets.flatMap(s=>s.cards.map(c=>({...c,setName:s.name,setId:s.id})))}
+function cardById(id){return cards().find(c=>String(c.id)===String(id))}
+function title(c){return c.name+(c.secondName?" - "+c.secondName:"")}
+function setById(id){return state.sets.find(s=>s.id===id)}
+function activeSet(){return setById(state.activeSetId)||state.sets[0]}
+function render(){header();if(state.mode==="play"){if(!activeAccount())renderAccounts();else renderPlay()}else if(state.editingCardId!==null)renderDesignEditor();else renderCreate()}
+function renderAccounts(){document.getElementById("appView").innerHTML=`
+<div class="account-hero"><div class="bigstar">✧</div><h2>Choose your collector ♡</h2><p>Create multiple player accounts and switch between them whenever you like.</p></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:16px">${state.accounts.map(a=>`<div class="panel"><div class="row"><h3>${esc(a.name)}</h3><span>♡</span></div><h2>✦ ${Number(a.money).toLocaleString()}</h2><p>$${Number(a.dollars||0).toFixed(2)} · ✧ ${Number(a.stellarFractures||0)} · <span class="tag">${spendTier(a)}</span></p><p>${Object.values(a.inventory||{}).reduce((n,v)=>n+Number(v),0)+Object.values(a.radiantInventory||{}).reduce((n,v)=>n+Number(v),0)} cards owned · ✧ ${accountCardValue(a).toLocaleString()}</p><button class="btn" style="width:100%" onclick="selectAccount('${a.id}')">Play as ${esc(a.name)}</button><div class="row" style="margin-top:7px"><button class="btn soft small" style="flex:1" onclick="showAccountInfo('${a.id}')">ⓘ Info</button><button class="btn soft small" style="flex:1" onclick="editAccount('${a.id}')">Edit</button></div></div>`).join("")}</div>
+<div class="panel account-form"><h3>＋ Create a new account</h3><div class="field"><label>PLAYER NAME</label><input id="newName" maxlength="24" placeholder="Your collector name"></div><div class="field"><label>STARTING STARDUST</label><input id="newMoney" type="number" min="0" value="1000"></div><div class="field"><label>STARTING DOLLARS</label><input id="newDollars" type="number" min="0" step="0.01" value="0"></div><button class="btn" style="width:100%" onclick="createAccount()">Create account ♡</button></div>`}
+function createAccount(){let name=document.getElementById("newName").value.trim(),m=Number(document.getElementById("newMoney").value),d=Number(document.getElementById("newDollars").value);if(!name||!Number.isFinite(m)||m<0||!Number.isFinite(d)||d<0){alert("Enter a name and a valid starting amount.");return}let a={id:"acct_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),name,money:Math.floor(m),dollars:d,stellarFractures:0,fragments:0,inventory:{},packPity:{},stats:{totalPulls:0,pullsStardust:0,pullsFractures:0,cardsFromStardust:0,cardsFromFractures:0,dollarsSpent:0,cardMatchWins8:0,cardMatchWins16:0}};state.accounts.push(a);state.activeAccountId=a.id;save();render()}
+function selectAccount(id){state.activeAccountId=id;save();render()}
+function switchAccount(){if(state.mode!=="play"){setMode("play")}else{state.activeAccountId=null;render()}}
+function editAccount(id){let a=state.accounts.find(x=>x.id===id);if(!a)return;modal(`<div class="row"><h2>Edit Account</h2><button class="star-close" onclick="closeModal()">✦</button></div><div class="field"><label>PLAYER NAME</label><input id="editAccName" value="${esc(a.name)}"></div><div class="field"><label>STARDUST BALANCE</label><input id="editAccMoney" type="number" min="0" value="${a.money}"></div><div class="field"><label>DOLLARS BALANCE</label><input id="editAccDollars" type="number" min="0" step="0.01" value="${Number(a.dollars||0)}"></div><div class="field"><label>STELLAR FRACTURES BALANCE</label><input id="editAccFractures" type="number" min="0" value="${Number(a.stellarFractures||0)}"></div><button class="btn" style="width:100%" onclick="saveAccount('${id}')">Save</button><button class="btn danger" style="width:100%;margin-top:8px" onclick="deleteAccount('${id}')">Delete Account</button>`)}
+function saveAccount(id){let a=state.accounts.find(x=>x.id===id),n=document.getElementById("editAccName").value.trim(),m=Number(document.getElementById("editAccMoney").value),d=Number(document.getElementById("editAccDollars").value),f=Number(document.getElementById("editAccFractures").value);if(!n||!Number.isFinite(m)||m<0||!Number.isFinite(d)||d<0||!Number.isFinite(f)||f<0){alert("Check the account details.");return}a.name=n;a.money=Math.floor(m);a.dollars=d;a.stellarFractures=Math.floor(f);save();closeModal();render()}
+function deleteAccount(id){if(!confirm("Delete this player account and its inventory?"))return;state.accounts=state.accounts.filter(a=>a.id!==id);if(state.activeAccountId===id)state.activeAccountId=null;save();closeModal();render()}
+function renderPlay(){
+ const owned=cards().filter(c=>(inv()[String(c.id)]||0)>0),all=cards(),total=all.length,unique=owned.length;
+ document.getElementById("appView").innerHTML=`<div class="row wrap" style="margin-bottom:16px"><div><h2>Hello, ${esc(activeAccount().name)}! ♡</h2><p>Your collection is waiting for you.</p></div><div class="row"><button class="btn soft small" onclick="accountSettings()">Account settings</button><button class="btn soft small" onclick="switchAccount()">Switch account</button></div></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:18px"><div class="panel"><div class="muted">YOUR STARDUST</div><h2>✦ ${money().toLocaleString()}</h2><p>Spend Stardust on pack pulls.</p></div>
+ <button class="panel collection-meter" style="text-align:left;cursor:pointer;color:inherit" onclick="renderCollectionIndex()"><div class="muted">UNIQUE CARDS · OPEN COLLECTION INDEX ↗</div><h2>${unique} / ${total}</h2><div class="progress"><span style="width:${total?Math.min(100,unique/total*100):0}%"></span></div><p>${total?Math.round(unique/total*100):0}% of created cards discovered</p></button></div>
+ <div class="row wrap" style="margin-bottom:12px"><div><h3>My Inventory</h3><p>Duplicates are grouped into one card with a quantity.</p></div><div class="row wrap"><button class="btn secondary" onclick="openMinigame()">Play Card Match ♡</button><button class="btn" onclick="renderShop()">Visit Shop ✧</button></div></div>
+ ${owned.length?`<div class="grid">${owned.map(c=>inventoryCard(c)).join("")}</div>`:`<div class="empty"><div style="font-size:35px">♡</div><b>Your album is waiting!</b><p>Visit the shop to find your first card.</p><button class="btn" onclick="renderShop()">Go to Shop</button></div>`}`;
+}
+function renderCollectionIndexOriginal(){
+ const all=cards(),ownedIds=new Set(Object.keys(inv()).filter(id=>Number(inv()[id])>0)),sort=state.collectionSort||"id";
+ const rarityOrder=["Basic","Rare","Epic","Stellar","Mystical","Exclusive"];
+ const tile=c=>{
+  const unlocked=ownedIds.has(String(c.id)),rarity=rarityColors[c.rarity]||"#d9c6e7";
+  return `<div class="index-card ${unlocked?"unlocked":"locked"}" ${unlocked?`onclick="openCard(${c.id})"`:""}>
+   <div class="index-art" style="--rarity:${rarity}">${unlocked?artworkMarkup(c.design||[]):`<span>?</span>`}</div>
+   <div class="row" style="margin-top:8px"><b>${unlocked?esc(title(c)):"Unknown Card"}</b><span class="muted">#${c.id}</span></div>
+   <div class="row" style="margin-top:5px"><span class="tag ${c.rarity}">${c.rarity}</span>${unlocked?`<span class="quantity">×${Number(inv()[String(c.id)]||0)}</span>`:`<small class="muted">Not discovered</small>`}</div>
+   <small class="muted" style="display:block;margin-top:5px">${esc(c.setName)}</small></div>`;
+ };
+ let content="";
+ if(sort==="rarity")content=rarityOrder.map(r=>{const g=all.filter(c=>c.rarity===r).sort((a,b)=>a.id-b.id);return g.length?`<section class="index-group"><h3>${r} <small class="muted">(${g.filter(c=>ownedIds.has(String(c.id))).length}/${g.length} discovered)</small></h3><div class="grid">${g.map(tile).join("")}</div></section>`:""}).join("");
+ else if(sort==="set")content=state.sets.map(s=>{const g=all.filter(c=>c.setId===s.id).sort((a,b)=>a.id-b.id);return g.length?`<section class="index-group"><h3>${esc(s.name)} <small class="muted">(${g.filter(c=>ownedIds.has(String(c.id))).length}/${g.length} discovered)</small></h3><div class="grid">${g.map(tile).join("")}</div></section>`:""}).join("");
+ else content=`<div class="grid">${[...all].sort((a,b)=>a.id-b.id).map(tile).join("")}</div>`;
+ document.getElementById("appView").innerHTML=`<div class="row wrap" style="margin-bottom:14px"><div><h2>Card Collection Index ✧</h2><p>Every card in Cardverse, including the ones you haven't discovered yet.</p></div><button class="btn soft" onclick="render()">← Back to Collection</button></div>
+ <div class="panel" style="margin-bottom:14px"><div class="row wrap"><div><b>${ownedIds.size} / ${all.length} discovered</b><p class="muted">Undiscovered cards are hidden behind a silhouette.</p></div><div class="sort-buttons"><button class="btn small ${sort==="id"?"":"soft"}" onclick="setCollectionSort('id')">By ID</button><button class="btn small ${sort==="rarity"?"":"soft"}" onclick="setCollectionSort('rarity')">By Rarity</button><button class="btn small ${sort==="set"?"":"soft"}" onclick="setCollectionSort('set')">By Card Set</button></div></div></div>${content||`<div class="empty">No cards have been created yet.</div>`}`;
+}
+function setCollectionSort(sort){state.collectionSort=sort;renderCollectionIndex()}
+
+function inventoryCard(c){return `<div class="cardbox inventory-card" onclick="openCard(${c.id})"><div class="mini-art" style="--rarity:${rarityColors[c.rarity]};border-color:${rarityColors[c.rarity]};background:linear-gradient(145deg,${c.artColor||"#f7eaf5"},#f1eafa)">${esc(c.symbol||"✧")}</div><div class="row"><b style="font-size:13px">${esc(c.name)}</b><span class="quantity">×${inv()[String(c.id)]||0}</span></div><div class="row" style="margin-top:6px"><span class="tag ${c.rarity}">${c.rarity}</span><span class="muted">#${c.id}</span></div></div>`}
+function openCard(id){let c=cardById(id);if(!c)return;let back=false;modal(`<div class="row"><h2>${esc(title(c))}</h2><button class="star-close" onclick="closeModal()">✦</button></div><div class="card-preview" style="--rarity:${rarityColors[c.rarity]}"><div class="card-face" id="viewerFace" style="background:linear-gradient(145deg,${c.artColor||"#f8eaf5"},#e9e7fa)">${back?esc(c.backSymbol):`<div class="art-symbol">${esc(c.symbol||"✧")}</div><strong>${esc(c.name)}</strong><small>${esc(c.secondName)}</small>`}</div><div class="card-meta"><div class="row"><span class="tag ${c.rarity}">${c.rarity}</span><span>#${c.id}</span></div></div></div><div class="card-controls"><button class="btn secondary" id="flipBtn">↻ Flip</button><button class="btn" id="infoBtn">ⓘ Info</button></div><div id="extraInfo" class="notice" style="margin-top:12px">You own ×${inv()[String(c.id)]||0} copies.</div>`);document.getElementById("flipBtn").onclick=()=>{back=!back;document.getElementById("viewerFace").innerHTML=back?`<div class="art-symbol">${esc(c.backSymbol||"✧")}</div><strong>${esc(c.setName)}</strong><small>♡ COLLECTIBLE CARD ♡</small>`:`<div class="art-symbol">${esc(c.symbol||"✧")}</div><strong>${esc(c.name)}</strong><small>${esc(c.secondName)}</small>`};document.getElementById("infoBtn").onclick=()=>document.getElementById("extraInfo").innerHTML=`<b>${esc(title(c))}</b><p>${esc(c.description)}</p><hr><b>Value</b><p>✧ ${Number(c.value).toLocaleString()}</p><hr><b>Story</b><p>${esc(c.story)}</p>`}
+function renderShop(){
+ const packs=(state.packs||[]).filter(p=>(p.currency||"stardust")==="stardust");
+ document.getElementById("appView").innerHTML=`<div class="row wrap" style="margin-bottom:15px"><div><h2>Little Shop ✦</h2><p>Stardust: <b>${money().toLocaleString()}</b> · Stellar Fractures: <b>${fractures().toLocaleString()}</b></p></div><button class="btn soft" onclick="render()">← Inventory</button></div>
+ ${packs.length?`<div class="grid">${packs.map(p=>{const a=activeAccount(),pt=a?.packPity?.[p.id]||{stellar:0,mystical:0};return `<div class="panel"><div class="row"><h3>${esc(p.name)}</h3><span class="tag">${Number(p.cost||0).toLocaleString()} ${(p.currency==="fractures"?"Stellar Fractures":"Stardust")}</span></div><p>${(p.cardIds||[]).length} possible cards</p>
+ ${p.stellarPity>0?`<div style="margin:10px 0"><div class="row"><small>Stellar pity</small><small>${pt.stellar||0} / ${p.stellarPity}</small></div><div class="progress"><span style="width:${Math.min(100,(pt.stellar||0)/p.stellarPity*100)}%"></span></div></div>`:""}
+ ${p.mysticalPity>0?`<div style="margin:10px 0"><div class="row"><small>Mystical pity</small><small>${pt.mystical||0} / ${p.mysticalPity}</small></div><div class="progress"><span style="width:${Math.min(100,(pt.mystical||0)/p.mysticalPity*100)}%"></span></div></div>`:""}
+ <div class="row"><button class="btn" style="flex:1" onclick="openPackShop('${p.id}','pull')">Open Pack</button><button class="btn soft" style="flex:1" onclick="openPackShop('${p.id}','fragments')">Fragment Shop</button></div></div>`}).join("")}</div>`:`<div class="empty">No packs are available yet. Create a pack in Create → Pack Setup.</div>`}`;
+}
+function openPackShop(id,tab="pull"){
+ const p=packById(id);if(!p)return;
+ const a=activeAccount(),pt=a?.packPity?.[id]||{stellar:0,mystical:0};
+ const shopCards=(p.cardIds||[]).map(packCardById).filter(c=>c&&Number(p.fragmentPrices?.[String(c.id)]||0)>0);
+ const tabButtons=`<div class="tabs" style="margin:12px 0 18px"><button class="tab ${tab==="pull"?"active":""}" onclick="openPackShop('${id}','pull')">Pack Pulls</button><button class="tab ${tab==="fragments"?"active":""}" onclick="openPackShop('${id}','fragments')">Fragment Shop</button></div>`;
+ const pity=`<div class="panel" style="margin-bottom:14px">${p.stellarPity>0?`<div style="margin-bottom:12px"><div class="row"><b>Stellar guarantee</b><span>${pt.stellar||0} / ${p.stellarPity}</span></div><div class="progress"><span style="width:${Math.min(100,(pt.stellar||0)/p.stellarPity*100)}%"></span></div></div>`:""}
+ ${p.mysticalPity>0?`<div><div class="row"><b>Mystical guarantee</b><span>${pt.mystical||0} / ${p.mysticalPity}</span></div><div class="progress"><span style="width:${Math.min(100,(pt.mystical||0)/p.mysticalPity*100)}%"></span></div></div>`:""}
+ </div>`;
+ if(tab==="fragments"){
+  document.getElementById("appView").innerHTML=`<div class="row wrap" style="margin-bottom:12px"><div><h2>${esc(p.name)} · Fragment Shop</h2><p>Exchange card fragments for specific cards.</p></div><button class="btn soft" onclick="renderShop()">← Packs</button></div>${tabButtons}
+  <div class="panel" style="margin-bottom:14px"><b>✧ Card Fragments: ${fragments().toLocaleString()}</b></div>
+  ${shopCards.length?`<div class="grid">${shopCards.map(c=>`<div class="panel"><div class="row"><b>${esc(title(c))}</b><span class="tag ${c.rarity}">${c.rarity}</span></div><div class="muted">Value: ${Number(c.value||0).toLocaleString()} · #${c.id}</div><div class="row" style="margin-top:12px;align-items:center"><b>✧ ${Number(p.fragmentPrices[String(c.id)]).toLocaleString()} fragments</b><button class="btn small" ${fragments()<Number(p.fragmentPrices[String(c.id)])?"disabled":""} onclick="buyFragmentCard('${id}',${c.id})">Buy card</button></div></div>`).join("")}</div>`:`<div class="empty">No cards are listed for sale in this pack yet. Set a Fragment Price in Create → Pack Setup.</div>`}`;
+  return;
+ }
+ document.getElementById("appView").innerHTML=`<div class="row wrap" style="margin-bottom:12px"><div><h2>${esc(p.name)}</h2><p>${(p.cardIds||[]).length} possible rewards · ${Number(p.cost||0).toLocaleString()} Stardust per pull</p></div><button class="btn soft" onclick="renderShop()">← Packs</button></div>${tabButtons}
+ <div class="row wrap" style="margin-bottom:12px"><div class="muted">Stardust balance: <b>${money().toLocaleString()}</b></div><div class="muted">Card Fragments: <b>${fragments().toLocaleString()}</b></div></div>
+ ${pity}
+ <div class="panel" style="margin-bottom:14px"><div class="row wrap"><button class="btn" style="flex:1" onclick="startPackPull('${id}',1)">Pull 1 · ${Number(p.cost||0).toLocaleString()} Stardust</button><button class="btn" style="flex:1" onclick="startPackPull('${id}',10)">Pull 10 · ${(Number(p.cost||0)*10).toLocaleString()} Stardust</button></div></div>
+ <h3>Possible Rewards</h3><div class="grid">${packSortedCards(p).map(c=>`<div class="cardbox"><b>${esc(title(c))}</b><p><span class="tag ${c.rarity}">${c.rarity}</span></p><p class="muted">Value: ${Number(c.value||0).toLocaleString()}</p></div>`).join("")}</div>`;
+}
+function chooseWeightedPackCard(p){
+ const odds=getPackOdds(p),items=(p.cardIds||[]).map(packCardById).filter(Boolean),total=items.reduce((n,c)=>n+Math.max(0,Number(odds[String(c.id)]||0)),0);
+ if(!items.length)return null;
+ if(total<=0)return items[Math.floor(Math.random()*items.length)];
+ let r=Math.random()*total;
+ for(const c of items){r-=Math.max(0,Number(odds[String(c.id)]||0));if(r<=0)return c}
+ return items.at(-1);
+}
+function rollConfiguredReward(p,a){
+ const chosen=(p.cardIds||[]).map(packCardById).filter(Boolean);if(!chosen.length)return null;
+ a.packPity=a.packPity||{};
+ const pt=a.packPity[p.id]||(a.packPity[p.id]={stellar:0,mystical:0});
+ pt.stellar=(pt.stellar||0)+1;pt.mystical=(pt.mystical||0)+1;
+ const mysticalDue=Number(p.mysticalPity)>0&&pt.mystical>=Number(p.mysticalPity);
+ const stellarDue=Number(p.stellarPity)>0&&pt.stellar>=Number(p.stellarPity);
+ let c=null,guarantee="";
+ if(mysticalDue){
+  const pool=chosen.filter(x=>(p.ultimateRewards||[]).map(Number).includes(Number(x.id))&&x.rarity==="Mystical");
+  if(pool.length){c=pool[Math.floor(Math.random()*pool.length)];guarantee="Mystical Ultimate Reward";pt.mystical=0;pt.stellar=0}
+ }
+ if(!c&&stellarDue){
+  const pool=chosen.filter(x=>(p.mainRewards||[]).map(Number).includes(Number(x.id))&&x.rarity==="Stellar");
+  if(pool.length){c=pool[Math.floor(Math.random()*pool.length)];guarantee="Stellar Main Reward";pt.stellar=0}
+ }
+ if(!c)c=chooseWeightedPackCard(p);
+ if(c&&!guarantee){
+  if(c.rarity==="Stellar"&&p.resetStellarOnEarly)pt.stellar=0;
+  if(c.rarity==="Mystical"&&p.resetMysticalOnEarly)pt.mystical=0
+ }
+ return c?{card:c,guarantee}:null;
+}
+
+function startPackPull(id,count){
+ const p=packById(id),a=activeAccount();if(!p||!a)return;
+ const n=count===10?10:1,totalCost=Number(p.cost||0)*n,currency=p.currency||"stardust";
+ const chosen=(p.cardIds||[]).map(packCardById).filter(Boolean);
+ if(!chosen.length){alert("This pack has no selected cards.");return}
+ a.stats=accountStats(a);
+ if(currency==="fractures"){if(fractures()<totalCost){alert("Not enough Stellar Fractures.");return}a.stellarFractures-=totalCost;a.stats.pullsFractures+=n}
+ else{const short=Math.max(0,totalCost-money());if(short>0){if(fractures()<short){alert("Not enough Stardust or Stellar Fractures.");return}if(!confirm(`You need ${totalCost} Stardust but have ${money()}. Convert ${short} Stellar Fractures at 1:1 and continue?`))return;a.stellarFractures-=short;a.money+=short}a.money=Math.max(0,a.money-totalCost);a.stats.pullsStardust+=n}
+ a.stats.totalPulls+=n;
+ const results=[];
+ for(let i=0;i<n;i++){
+  const rolled=rollConfiguredReward(p,a);if(!rolled)continue;
+  const c=rolled.card,key=String(c.id),wasOwned=(Number(inv()[key]||0)+radiantCount(a,key))>0;
+  let gained=0;
+  if(wasOwned){
+   gained=Math.max(0,Math.floor(Number(p.duplicateFragments?.[key])||0));
+   if(gained)a.fragments=(Number(a.fragments)||0)+gained;
+  }
+  const radiant=grantCardToAccount(a,c,currency);
+  results.push({card:c,guarantee:rolled.guarantee,duplicate:wasOwned,fragments:gained,radiant});
+  if(currency==="fractures")a.stats.cardsFromFractures++;else a.stats.cardsFromStardust++;
+ }
+ save();
+ if(!results.length){alert("No reward could be generated.");return}
+ state.gachaReveal={packId:id,results,index:0,flipped:false,stage:n===10?"tenPreview":"reveal"};
+ renderGachaReveal();
+}
+
+function rarityBorderValue(rarity){
+ return rarity==="Mystical"
+  ?"linear-gradient(135deg,#f2a6d2 0%,#b8a4ed 25%,#91d6e4 50%,#a9dfb8 75%,#f2d47b 100%)"
+  :(rarityColors[rarity]||"#d9c6e7");
+}
+function livePackPityMarkup(packId){
+ const p=packById(packId),a=activeAccount(),pt=a?.packPity?.[packId]||{stellar:0,mystical:0};
+ if(!p)return "";
+ const meter=(label,key,max,color)=>Number(max)>0?`<div style="margin:7px 0"><div class="row"><small>${label}</small><small>${Number(pt[key]||0)} / ${Number(max)}</small></div><div class="progress"><span style="width:${Math.min(100,(Number(pt[key]||0)/Number(max))*100)}%;background:${color}"></span></div></div>`:"";
+ return `<div class="panel" style="margin:10px 0;text-align:left"><b>Pack Pity Progress</b>${meter("Stellar guarantee","stellar",p.stellarPity,"#d9ae51")}${meter("Mystical guarantee","mystical",p.mysticalPity,"#ad8bd6")}</div>`;
+}
+function renderGachaReveal(){
+ const r=state.gachaReveal;if(!r)return;
+ if(r.stage==="tenPreview"){
+  const previews=r.results.map((result,i)=>{
+   const c=result.card,set=setById(c.setId);
+   return `<div class="ten-preview-card" style="--rarity:${rarityBorderValue(c.rarity)}">${artworkMarkup(set?.backDesign||[])}</div>`;
+  }).join("");
+  modal(`<div class="row"><h2>Ten Pull · Ready?</h2><button class="star-close" onclick="showPullSummary()">✦</button></div>
+   <div class="ten-preview-stage" onclick="beginTenPullSequence()">
+    <p class="muted">Your ten cards are waiting. Tap anywhere here to begin revealing them one by one.</p>
+    <div class="ten-preview-grid">${previews}</div>${livePackPityMarkup(r.packId)}
+    <button class="btn" style="width:100%;margin-top:8px" onclick="event.stopPropagation();beginTenPullSequence()">Begin Reveal ✦</button>
+   </div>`);
+  return;
+ }
+ const result=r.results[r.index],c=result.card,set=setById(c.setId);
+ const isLast=r.index===r.results.length-1;
+ const backDesign=set?.backDesign||[];
+ const front=artworkMarkup(c.design||[]);
+ const back=artworkMarkup(backDesign);
+ const cardFace=r.flipped?`<div class="reveal-art">${front}</div>`:`<div class="reveal-art">${back}</div><div class="reveal-back-label">Tap card to reveal ✦</div>`;
+ const info=r.flipped?`<div class="reveal-info"><span class="tag ${c.rarity}">${c.rarity}</span><h2>${esc(title(c))}</h2><p>${esc(c.description||"")}</p><p class="muted">Value: ${Number(c.value||0).toLocaleString()} · #${c.id}</p>${result.guarantee?`<p><b>${esc(result.guarantee)}</b></p>`:""}${result.duplicate?`<p class="reveal-duplicate">Duplicate · +${result.fragments} fragments</p>`:""}<p class="muted">${isLast?"Tap the card again to view your results.":"Tap the card again for the next reveal."}</p></div>`:`<p class="muted">Card ${r.index+1} of ${r.results.length} · Tap the card to flip it over.</p>`;
+ modal(`<div class="row"><h2>${r.results.length===10?"Ten Pull Reveal":"Card Reveal"}</h2><button class="star-close" onclick="showPullSummary()">✦</button></div>
+ <div style="text-align:center">
+ <div class="reveal-count">CARD ${r.index+1} / ${r.results.length}</div>
+ <div class="reveal-card ${r.flipped?"is-flipped":""}" style="--rarity:${rarityBorderValue(c.rarity)}" onclick="tapGachaRevealCard()">${cardFace}</div>
+ ${info}${livePackPityMarkup(r.packId)}
+ </div>`);
+}
+function beginTenPullSequence(){
+ const r=state.gachaReveal;if(!r||r.stage!=="tenPreview")return;
+ r.stage="reveal";r.index=0;r.flipped=false;renderGachaReveal();
+}
+function tapGachaRevealCard(){
+ const r=state.gachaReveal;if(!r)return;
+ if(!r.flipped){r.flipped=true;renderGachaReveal();return}
+ if(r.index<r.results.length-1){r.index++;r.flipped=false;renderGachaReveal();return}
+ showPullSummary();
+}
+function flipGachaCard(){tapGachaRevealCard()}
+function nextGachaCard(){tapGachaRevealCard()}
+
+function flipGachaCard(){if(!state.gachaReveal||state.gachaReveal.flipped)return;state.gachaReveal.flipped=true;renderGachaReveal()}
+function nextGachaCard(){const r=state.gachaReveal;if(!r)return;r.index++;r.flipped=false;renderGachaReveal()}
+function finishPullResults(){
+ const reveal=state.gachaReveal;
+ const packId=reveal?.packId;
+ // Clear the active pull first so no reveal state can be resumed or re-triggered.
+ state.gachaReveal=null;
+ closeModal();
+ if(packId)openPackShop(packId);
+ else renderShop();
+ header();
+}
+function showPullSummary(){
+ const r=state.gachaReveal;if(!r)return;
+ // Results are a terminal state: no reveal sequence remains active behind this UI.
+ r.stage="results";
+ const ordered=[...r.results].sort((a,b)=>packRarityOrder.indexOf(a.card.rarity)-packRarityOrder.indexOf(b.card.rarity)||title(a.card).localeCompare(title(b.card)));
+ const blocks=packRarityOrder.map(rarity=>{
+  const group=ordered.filter(x=>x.card.rarity===rarity);if(!group.length)return "";
+  return `<section class="panel" style="margin:10px 0"><h3>${rarity}</h3>${group.map(x=>`<div class="row" style="padding:7px 0;border-top:1px solid var(--line)"><div style="flex:1"><b>${esc(title(x.card))}</b><small class="muted" style="display:block">${x.guarantee?esc(x.guarantee):x.duplicate?"Duplicate":"New card"}</small></div><span class="tag ${rarity}">${rarity}</span>${x.radiant?`<span class="tag" style="background:#fff1c9;color:#a77a19">☀ Radiant</span>`:""}${x.fragments?`<b>+${x.fragments} fragments</b>`:""}</div>`).join("")}</section>`;
+ }).join("");
+ modal(`<div class="row"><h2>Pull Results ♡</h2><button class="star-close" aria-label="Close results" onclick="finishPullResults()">✕</button></div><p>You received ${r.results.length} card${r.results.length===1?"":"s"}.</p>${blocks}${livePackPityMarkup(r.packId)}<div class="panel"><b>Card Fragments balance: ${fragments().toLocaleString()}</b></div><button class="btn" style="width:100%;margin-top:12px" onclick="finishPullResults()">Lovely!</button>`);
+}
+function buyFragmentCard(packId,cardId){
+ const p=packById(packId),c=packCardById(cardId),a=activeAccount();if(!p||!c||!a)return;
+ const price=Math.max(0,Number(p.fragmentPrices?.[String(cardId)]||0));
+ if(!price){alert("This card is not available in the Fragment Shop.");return}
+ if(fragments()<price){alert("Not enough Card Fragments.");return}
+ a.fragments=fragments()-price;
+ grantCardToAccount(a,c,"stardust");
+ save();openPackShop(packId,"fragments");
+}
+function buyConfiguredPack(id){startPackPull(id,1)}
+
+
+function openShopSet(id){openPackShop(id)}
+function buyPack(id){buyConfiguredPack(id)}
+
+const packRarityOrder=["Basic","Rare","Epic","Stellar","Mystical","Exclusive"];
+function packById(id){return (state.packs||[]).find(p=>p.id===id)}
+function packCardById(id){return cards().find(c=>String(c.id)===String(id))}
+function packRarityCards(pack,rarity){return (pack.cardIds||[]).map(packCardById).filter(c=>c&&c.rarity===rarity)}
+
+function renderPackSetPicker(){
+ return `<div class="row wrap" style="margin-bottom:14px"><div><h3>Choose a Card Set</h3><p>Select a set to browse its cards.</p></div><button class="btn soft" onclick="state.packSetupView='edit';renderCreate()">← Back to Pack</button></div>
+ ${state.sets.length?`<div class="grid">${state.sets.map(s=>`<div class="set-tile"><h3>${esc(s.name)}</h3><p>${esc(s.secondName||"")}</p><p>${s.cards.length} cards</p><button class="btn" style="width:100%" onclick="state.packPickerSetId='${s.id}';state.packSetupView='cards';renderCreate()">Choose Cards</button></div>`).join("")}</div>`:`<div class="empty">Create a card set first.</div>`}`;
+}
+function renderPackCardPicker(){
+ const s=setById(state.packPickerSetId),p=packById(state.editingPackId);
+ if(!s||!p){state.packSetupView="edit";return renderPackSetupMarkup()}
+ const selected=new Set((p.cardIds||[]).map(String));
+ return `<div class="row wrap" style="margin-bottom:14px"><div><h3>${esc(s.name)} · Choose Cards</h3><p>Check every card you want included in this pack.</p></div><button class="btn soft" onclick="state.packSetupView='sets';renderCreate()">← Card Sets</button></div>
+ ${s.cards.length?`<div class="grid">${s.cards.map(c=>`<label class="panel" style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" ${selected.has(String(c.id))?"checked":""} onchange="togglePackCard('${p.id}',${c.id},this.checked)"><span style="flex:1"><b>${esc(title(c))}</b><span class="tag ${c.rarity}" style="margin-left:6px">${esc(c.rarity)}</span><small class="muted" style="display:block">Value: ${Number(c.value||0).toLocaleString()} · #${c.id}</small></span></label>`).join("")}</div>`:`<div class="empty">This set has no cards yet.</div>`}
+ <div class="row wrap" style="margin-top:15px"><span class="muted">${(p.cardIds||[]).length} cards selected in this pack</span><button class="btn" onclick="state.packSetupView='sets';renderCreate()">Done · Choose Another Set</button><button class="btn soft" onclick="state.packSetupView='edit';renderCreate()">Finish Selecting</button></div>`;
+}
+function showPackForm(id){
+ const p=id?packById(id):null;
+ modal(`<div class="row"><h2>${p?"Edit":"Add"} Pack</h2><button class="star-close" onclick="closeModal()">✦</button></div>
+ <div class="field"><label>PACK NAME</label><input id="packName" maxlength="50" value="${esc(p?.name||"")}" placeholder="e.g. Starlight Pack"></div>
+ <div class="field"><label>COST PER PULL</label><input id="packCost" type="number" min="0" step="1" value="${Number(p?.cost??100)}"></div><div class="field"><label>PAYMENT CURRENCY</label><select id="packCurrency"><option value="stardust" ${(p?.currency||"stardust")==="stardust"?"selected":""}>Stardust</option><option value="fractures" ${p?.currency==="fractures"?"selected":""}>Stellar Fractures</option></select></div>
+ <button class="btn" style="width:100%" onclick="savePack('${p?.id||""}')">Save Pack</button>`);
+}
+function savePack(id){
+ const name=document.getElementById("packName").value.trim(),cost=Math.max(0,Math.floor(Number(document.getElementById("packCost").value)||0)),currency=document.getElementById("packCurrency").value;
+ if(!name){alert("Pack name is required.");return}
+ if(id){Object.assign(packById(id),{name,cost,currency})}
+ else{const p={id:"pack_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),name,cost,currency,cardIds:[],rarityChances:{},cardChances:{},mainRewards:[],ultimateRewards:[],stellarPity:10,mysticalPity:80};state.packs.push(p);state.editingPackId=p.id}
+ save();closeModal();state.createTab="packs";state.packSetupView=id?"edit":"edit";renderCreate();
+}
+function editPack(id){state.editingPackId=id;state.packSetupView="edit";state.createTab="packs";renderCreate()}
+function deletePack(id){if(!confirm("Delete this pack?"))return;state.packs=state.packs.filter(p=>p.id!==id);state.accounts.forEach(a=>{if(a.packPity)delete a.packPity[id]});save();renderCreate()}
+function togglePackCard(packId,cardId,on){
+ const p=packById(packId);if(!p)return;p.cardIds=p.cardIds||[];
+ if(on&&!p.cardIds.includes(Number(cardId)))p.cardIds.push(Number(cardId));
+ if(!on){p.cardIds=p.cardIds.filter(x=>Number(x)!==Number(cardId));delete p.cardChances[String(cardId)];p.mainRewards=(p.mainRewards||[]).filter(x=>Number(x)!==Number(cardId));p.ultimateRewards=(p.ultimateRewards||[]).filter(x=>Number(x)!==Number(cardId))}
+ save();renderCreate();
+}
+function setPackRarityChance(packId,rarity,value){
+ const p=packById(packId);if(!p)return;p.rarityChances=p.rarityChances||{};
+ p.rarityChances[rarity]=value===""?null:Math.max(0,Math.min(100,Number(value)||0));save();renderPackEditor(false);
+}
+function setPackCardChance(packId,cardId,value){
+ const p=packById(packId);if(!p)return;p.cardChances=p.cardChances||{};
+ p.cardChances[String(cardId)]=value===""?null:Math.max(0,Math.min(100,Number(value)||0));save();renderPackEditor(false);
+}
+function togglePackCardChance(packId,cardId,on){
+ const p=packById(packId);if(!p)return;p.cardChances=p.cardChances||{};
+ p.cardChances[String(cardId)]=on?0:null;save();renderPackEditor(false);
+}
+function setPackCardResource(packId,cardId,key,value){
+ const p=packById(packId);if(!p)return;
+ p[key]=p[key]||{};
+ const n=value===""?null:Math.max(0,Math.floor(Number(value)||0));
+ if(n===null||n===0)delete p[key][String(cardId)];
+ else p[key][String(cardId)]=n;
+ save();
+}
+function togglePackReward(packId,cardId,kind,on){
+ const p=packById(packId),key=kind==="main"?"mainRewards":"ultimateRewards";if(!p)return;
+ p[key]=p[key]||[];p[key]=on?[...new Set([...p[key].map(Number),Number(cardId)])]:p[key].filter(x=>Number(x)!==Number(cardId));
+ save();renderPackEditor(false);
+}
+function setPackPity(packId,key,value){const p=packById(packId);if(!p)return;p[key]=Math.max(0,Math.floor(Number(value)||0));save()}
+function setPackPityToggle(packId,key,value){const p=packById(packId);if(!p)return;p[key]=!!value;save()}
+function getPackOdds(pack){
+ const chosen=(pack.cardIds||[]).map(packCardById).filter(Boolean),result={};
+ const byRarity={};packRarityOrder.forEach(r=>byRarity[r]=chosen.filter(c=>c.rarity===r));
+ const explicit=packRarityOrder.filter(r=>pack.rarityChances&&pack.rarityChances[r]!=null);
+ const fixedTotal=explicit.reduce((n,r)=>n+Math.max(0,Number(pack.rarityChances[r])||0),0);
+ const remaining=Math.max(0,100-fixedTotal);
+ const unassigned=packRarityOrder.filter(r=>!explicit.includes(r)&&byRarity[r].length);
+ const unassignedCount=unassigned.reduce((n,r)=>n+byRarity[r].length,0);
+ for(const rarity of packRarityOrder){
+  const group=byRarity[rarity];if(!group.length)continue;
+  let budget=explicit.includes(rarity)?Math.max(0,Number(pack.rarityChances[rarity])||0):(unassignedCount?remaining*group.length/unassignedCount:0);
+  const locked=group.filter(c=>pack.cardChances&&pack.cardChances[String(c.id)]!=null);
+  const lockedSum=locked.reduce((n,c)=>n+Math.max(0,Number(pack.cardChances[String(c.id)])||0),0);
+  const left=Math.max(0,budget-lockedSum),each=group.length>locked.length?left/(group.length-locked.length):0;
+  group.forEach(c=>result[String(c.id)]=locked.includes(c)?Math.max(0,Number(pack.cardChances[String(c.id)])||0):each);
+ }
+ return result;
+}
+function packSortedCards(pack){
+ return (pack.cardIds||[]).map(packCardById).filter(Boolean).sort((a,b)=>packRarityOrder.indexOf(a.rarity)-packRarityOrder.indexOf(b.rarity)||title(a).localeCompare(title(b)));
+}
+function renderPackEditor(saveFirst=true){
+ const p=packById(state.editingPackId);if(!p){state.packSetupView="list";renderCreate();return}
+ p.cardIds=p.cardIds||[];p.rarityChances=p.rarityChances||{};p.cardChances=p.cardChances||{};p.mainRewards=p.mainRewards||[];p.ultimateRewards=p.ultimateRewards||[];p.duplicateFragments=p.duplicateFragments||{};p.fragmentPrices=p.fragmentPrices||{};
+ const odds=getPackOdds(p),ordered=packSortedCards(p);
+ const rarityBlocks=packRarityOrder.map(r=>{
+  const group=ordered.filter(c=>c.rarity===r);if(!group.length)return "";
+  const budget=p.rarityChances[r]==null?"Auto":`${Number(p.rarityChances[r])}%`;
+  return `<section class="panel" style="margin:12px 0"><div class="row wrap"><div><h3>${r}</h3><small class="muted">${group.length} cards · Group chance</small></div><div style="width:135px"><input type="number" min="0" max="100" step="0.1" placeholder="Auto %" value="${p.rarityChances[r]??""}" onchange="setPackRarityChance('${p.id}','${r}',this.value)"></div></div>
+  ${group.map(c=>`<div class="row wrap" style="padding:10px 0;border-top:1px solid var(--line);gap:12px"><div style="flex:1;min-width:145px"><b>${esc(title(c))}</b><div class="muted">Value: ${Number(c.value||0).toLocaleString()} · #${c.id}</div></div><div style="min-width:80px;text-align:right"><b>${(Number(odds[String(c.id)]||0)).toFixed(2)}%</b><small class="muted" style="display:block">Live chance</small></div><label class="muted" style="display:flex;align-items:center;gap:5px"><input type="checkbox" ${p.cardChances[String(c.id)]!=null?"checked":""} onchange="togglePackCardChance('${p.id}',${c.id},this.checked)"> Set card %</label><input aria-label="Card chance percent" type="number" min="0" max="100" step="0.1" style="width:90px" ${p.cardChances[String(c.id)]==null?"disabled":""} value="${p.cardChances[String(c.id)]??""}" placeholder="%" onchange="setPackCardChance('${p.id}',${c.id},this.value)">
+  ${r==="Stellar"?`<label class="muted" style="display:flex;align-items:center;gap:4px"><input type="checkbox" ${p.mainRewards.map(Number).includes(Number(c.id))?"checked":""} onchange="togglePackReward('${p.id}',${c.id},'main',this.checked)"> Main reward</label>`:""}
+  ${r==="Mystical"?`<label class="muted" style="display:flex;align-items:center;gap:4px"><input type="checkbox" ${p.ultimateRewards.map(Number).includes(Number(c.id))?"checked":""} onchange="togglePackReward('${p.id}',${c.id},'ultimate',this.checked)"> Ultimate reward</label>`:""}
+  <div class="field" style="min-width:125px;margin:0"><label>DUPLICATE FRAGMENTS</label><input type="number" min="0" step="1" style="width:105px" value="${p.duplicateFragments[String(c.id)]??""}" placeholder="Off" onchange="setPackCardResource('${p.id}',${c.id},'duplicateFragments',this.value)"></div>
+  <div class="field" style="min-width:125px;margin:0"><label>FRAGMENT PRICE</label><input type="number" min="0" step="1" style="width:105px" value="${p.fragmentPrices[String(c.id)]??""}" placeholder="Not for sale" onchange="setPackCardResource('${p.id}',${c.id},'fragmentPrices',this.value)"></div>
+  </div>`).join("")}</section>`;
+ }).join("");
+ document.getElementById("appView").innerHTML=`<div class="row wrap" style="margin-bottom:14px"><div><h2>${esc(p.name)}</h2><p>Configure selected cards, drop chances, reward pools, and pity.</p></div><div class="row"><button class="btn soft" onclick="state.packSetupView='list';renderCreate()">← Packs</button><button class="btn soft" onclick="showPackForm('${p.id}')">Edit Name / Cost</button></div></div>
+ <div class="panel" style="margin-bottom:14px"><div class="row wrap"><div><h3>Pack Contents</h3><p>${ordered.length} cards selected. Cards are grouped by rarity and alphabetized.</p></div><button class="btn" onclick="state.packSetupView='sets';renderCreate()">＋ Add Card</button></div>
+ ${ordered.length?rarityBlocks:`<div class="empty">No cards selected yet. Add cards from your card sets.</div>`}</div>
+ <div class="panel"><h3>Pity Settings</h3><p>Guaranteed rewards are selected from the checked reward pool, evenly at random.</p>
+ <div class="formgrid"><div class="field"><label>STELLAR GUARANTEE · EVERY X PULLS</label><input type="number" min="0" max="10000" value="${Number(p.stellarPity??10)}" onchange="setPackPity('${p.id}','stellarPity',this.value)"><small class="muted">0 disables Stellar pity. Uses checked Main Rewards.</small><label style="display:flex;align-items:center;gap:7px;margin-top:10px"><input type="checkbox" style="width:auto" ${p.resetStellarOnEarly?"checked":""} onchange="setPackPityToggle('${p.id}','resetStellarOnEarly',this.checked)"> Reset Stellar pity if I get a Stellar card early</label></div>
+ <div class="field"><label>MYSTICAL GUARANTEE · EVERY X PULLS</label><input type="number" min="0" max="100000" value="${Number(p.mysticalPity??80)}" onchange="setPackPity('${p.id}','mysticalPity',this.value)"><small class="muted">0 disables Mystical pity. Uses checked Ultimate Rewards.</small><label style="display:flex;align-items:center;gap:7px;margin-top:10px"><input type="checkbox" style="width:auto" ${p.resetMysticalOnEarly?"checked":""} onchange="setPackPityToggle('${p.id}','resetMysticalOnEarly',this.checked)"> Reset Mystical pity if I get a Mystical card early</label></div></div>
+ <button class="btn" style="margin-top:12px" onclick="save();state.packSetupView='list';renderCreate()">Save Pack Setup</button></div>`;
+}
+function renderPackSetupMarkup(){
+ const view=state.packSetupView||"list";
+ if(view==="sets")return renderPackSetPicker();
+ if(view==="cards")return renderPackCardPicker();
+ if(view==="edit"&&state.editingPackId)return `<div id="packEditorMount"></div>`;
+ const packs=state.packs||[];
+ return `<div class="row wrap" style="margin-bottom:14px"><div><h3>Your Packs</h3><p>Create shop packs, choose their contents, and configure drop rates and pity.</p></div><button class="btn" onclick="showPackForm()">＋ Add Pack</button></div>
+ ${packs.length?`<div class="grid">${packs.map(p=>`<div class="panel"><div class="row"><h3>${esc(p.name)}</h3><span class="tag">${Number(p.cost||0).toLocaleString()} ✧</span></div><p>${(p.cardIds||[]).length} selected cards</p><p class="muted">Stellar pity: ${p.stellarPity||"Off"} · Mystical pity: ${p.mysticalPity||"Off"}</p><div class="row"><button class="btn small" onclick="editPack('${p.id}')">Configure</button><button class="btn danger small" onclick="deletePack('${p.id}')">Delete</button></div></div>`).join("")}</div>`:`<div class="empty">No packs yet. Add your first pack to configure its rewards. ♡</div>`}`;
+}
+function renderPackEditorMount(){
+ const mount=document.getElementById("packEditorMount");
+ if(!mount)return;
+ renderPackEditor();
+}
+function pickPackCard(id){state.packPickerSetId=id;state.packSetupView="cards";renderCreate()}
+function renderCreate(){
+ const tab=state.createTab||"sets";
+ document.getElementById("appView").innerHTML=`
+ <div class="row wrap" style="margin-bottom:14px"><div><h2>Create Studio ✿</h2><p>Build card collections and configure your own packs.</p></div></div>
+ <div class="tabs" style="margin-bottom:18px;flex-wrap:wrap"><button class="tab ${tab==="sets"?"active":""}" onclick="state.createTab='sets';renderCreate()">Card Sets</button><button class="tab ${tab==="packs"?"active":""}" onclick="state.createTab='packs';state.packSetupView='list';renderCreate()">Pack Setup</button><button class="tab ${tab==="minigame"?"active":""}" onclick="state.createTab='minigame';renderCreate()">Minigame Settings</button><button class="tab ${tab==="premium"?"active":""}" onclick="state.createTab='premium';renderCreate()">Premium Shop</button></div>
+ <div id="createContent">${tab==="packs"?renderPackSetupMarkup():tab==="minigame"?renderMinigameSettings():tab==="premium"?renderPremiumSettings():renderCardSetsMarkup()}</div>`;if(tab==="packs"&&state.packSetupView==="edit"&&state.editingPackId)renderPackEditor();
+}
+
+function renderMinigameSettings(){
+ const s=state.minigameSettings||{};
+ return `<div class="row wrap" style="margin-bottom:14px"><div><h3>Card Match Settings ♡</h3><p>Set the Stardust rewards and countdown for each stage.</p></div></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+ ${[16,32].map(n=>{let v=s[n]||{};return `<div class="panel"><h3>${n} Cards · ${n/2} Pairs</h3>
+ <div class="field"><label>STARDUST PER COMPLETED PAIR</label><input id="pairReward${n}" type="number" min="0" step="1" value="${Number(v.pairReward??0)}"></div>
+ <div class="field"><label>STARDUST STAGE COMPLETION BONUS</label><input id="stageReward${n}" type="number" min="0" step="1" value="${Number(v.stageReward??0)}"></div>
+ <div class="field"><label>TIME LIMIT (SECONDS)</label><input id="stageTime${n}" type="number" min="1" step="1" value="${Number(v.time??60)}"></div>
+ </div>`}).join("")}</div>
+ <button class="btn" style="margin-top:14px" onclick="saveMinigameSettings()">Save Minigame Settings</button>
+ <div class="notice" style="margin-top:12px">Rewards are added to the active player's Stardust balance automatically. Minigames are always available; there is no daily play limit.</div>`;
+}
+function saveMinigameSettings(){
+ [16,32].forEach(n=>{state.minigameSettings[n]={pairReward:Math.max(0,Math.floor(Number(document.getElementById("pairReward"+n).value)||0)),stageReward:Math.max(0,Math.floor(Number(document.getElementById("stageReward"+n).value)||0)),time:Math.max(1,Math.floor(Number(document.getElementById("stageTime"+n).value)||1))}});
+ save();renderCreate();alert("Card Match settings saved!");
+}
+let memoryTimer=null;
+function openMinigame(){
+ if(memoryTimer){clearInterval(memoryTimer);memoryTimer=null}
+ state.memoryGame=null;
+ renderMinigameHome();
+}
+function renderMinigameHome(){
+ const count=cards().length;
+ document.getElementById("appView").innerHTML=`<div class="row wrap" style="margin-bottom:14px"><div><h2>Card Match ♡</h2><p>Match the numbered cards before the timer runs out and earn Stardust.</p></div><button class="btn soft" onclick="render()">← Back</button></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+ ${[16,32].map(n=>`<div class="panel"><h3>${n} Cards</h3><p>${n/2} matching pairs · ${Number(state.minigameSettings?.[n]?.time??(n===16?60:120))} seconds</p><p class="muted">Earn ${Number(state.minigameSettings?.[n]?.pairReward||0)} Stardust per pair, plus ${Number(state.minigameSettings?.[n]?.stageReward||0)} for completing the stage.</p><button class="btn" style="width:100%;margin-top:10px" onclick="startCardMatch(${n})">Start ${n}-Card Stage</button></div>`).join("")}</div>
+ <div class="notice" style="margin-top:14px">Card Match uses numbered cards only, so it works independently of your card collection.</div>`;
+}
+function startCardMatch(size){
+ // Card Match uses simple numbered pairs only; it is independent of created card sets.
+ const chosen=Array.from({length:size/2},(_,i)=>({id:"memory_number_"+(i+1),name:String(i+1),design:[],isMemoryNumber:true}));
+ const deck=chosen.flatMap(c=>[{id:uid(),cardId:String(c.id),card:c},{id:uid(),cardId:String(c.id),card:c}]).sort(()=>Math.random()-.5);
+ const cfg=state.minigameSettings?.[size]||{pairReward:0,stageReward:0,time:size===16?60:120};
+ state.memoryGame={size,deck,flipped:[],matched:[],pairs:0,earned:0,remaining:Math.max(1,Number(cfg.time)||1),remainingInitial:Math.max(1,Number(cfg.time)||1),startedAt:Date.now(),finished:false,accountId:activeAccount().id,lock:false};
+ renderCardMatch();memoryTimer=setInterval(memoryTick,250);
+}
+function memoryTick(){
+ const g=state.memoryGame;if(!g||g.finished)return;
+ g.remaining=Math.max(0,Math.ceil((g.startedAt+g.remainingInitial*1000-Date.now())/1000));
+ const el=document.getElementById("memoryTimer");if(el)el.textContent=g.remaining+"s";
+ if(g.remaining<=0)finishCardMatch(false);
+}
+function renderCardMatch(){
+ const g=state.memoryGame;if(!g)return;
+ const totalPairs=g.size/2;
+ document.getElementById("appView").innerHTML=`<div class="row wrap" style="margin-bottom:12px"><div><h2>Card Match · ${g.size} Cards</h2><p>Flip two cards and find their matching pair.</p></div><button class="btn soft" onclick="leaveCardMatch()">Exit</button></div>
+ <div class="memory-stats"><div class="memory-stat"><div class="muted">TIME LEFT</div><strong id="memoryTimer">${g.remaining}s</strong></div><div class="memory-stat"><div class="muted">PAIRS FOUND</div><strong>${g.pairs} / ${totalPairs}</strong></div><div class="memory-stat"><div class="muted">STARDUST EARNED</div><strong>✦ ${g.earned}</strong></div></div>
+ <div class="minigame-board" style="--memory-cols:${g.size===32?8:4}">${g.deck.map((d,i)=>{let show=g.flipped.includes(i)||g.matched.includes(i),matched=g.matched.includes(i);return `<button class="memory-card ${show?"revealed":""} ${matched?"matched":""}" ${show||g.lock||g.finished?"disabled":""} onclick="flipMemoryCard(${i})">${show?`<div class="memory-front" style="border-radius:8px;font-size:clamp(24px,4vw,48px);font-weight:900;line-height:1">${esc(d.card.name)}</div>`:"?"}</button>`}).join("")}</div>
+ <p class="muted" style="text-align:center">Every matching pair earns Stardust. Finish all pairs to receive the stage bonus.</p>`;
+}
+function flipMemoryCard(i){
+ const g=state.memoryGame;if(!g||g.finished||g.lock||g.flipped.includes(i)||g.matched.includes(i))return;
+ g.flipped.push(i);
+ if(g.flipped.length===2){
+  const [a,b]=g.flipped;
+  if(g.deck[a].cardId===g.deck[b].cardId){
+   g.matched.push(a,b);g.flipped=[];g.pairs++;
+   const reward=Math.max(0,Math.floor(Number(state.minigameSettings?.[g.size]?.pairReward)||0));
+   if(activeAccount()?.id===g.accountId){activeAccount().money=(Number(activeAccount().money)||0)+reward;g.earned+=reward;save()}
+   if(g.pairs===g.size/2){finishCardMatch(true);return}
+   renderCardMatch();
+  }else{
+   g.lock=true;renderCardMatch();
+   setTimeout(()=>{if(state.memoryGame!==g)return;g.flipped=[];g.lock=false;renderCardMatch()},750);
+  }
+ }else renderCardMatch();
+}
+function finishCardMatch(completed){
+ const g=state.memoryGame;if(!g||g.finished)return;
+ g.finished=true;if(memoryTimer){clearInterval(memoryTimer);memoryTimer=null}
+ let bonus=0;
+ if(completed&&activeAccount()?.id===g.accountId){const st=accountStats(activeAccount());if(g.size===16)st.cardMatchWins8++;else st.cardMatchWins16++;bonus=Math.max(0,Math.floor(Number(state.minigameSettings?.[g.size]?.stageReward)||0));activeAccount().money=(Number(activeAccount().money)||0)+bonus;g.earned+=bonus;save()}
+ document.getElementById("appView").innerHTML=`<div class="account-hero"><div class="bigstar">${completed?"🏆":"⌛"}</div><h2>${completed?"Stage Complete!":"Time's Up!"}</h2><p>${completed?"You found every matching pair!":"Good try! You can play this stage again anytime."}</p><div class="panel" style="max-width:380px;margin:16px auto"><div class="muted">PAIRS FOUND</div><h2>${g.pairs} / ${g.size/2}</h2><div class="muted">STARDUST EARNED THIS ROUND</div><h2>✦ ${g.earned.toLocaleString()}</h2>${completed?`<p>Includes ✦ ${bonus} stage completion bonus.</p>`:""}</div><button class="btn" onclick="openMinigame()">Play Again</button> <button class="btn soft" onclick="render()">Back to Play</button></div>`;
+}
+function leaveCardMatch(){if(memoryTimer){clearInterval(memoryTimer);memoryTimer=null}state.memoryGame=null;openMinigame()}
+function uid(){return "mem_"+Math.random().toString(36).slice(2)+Date.now().toString(36)}
+
+
+function renderPremiumSettings(){
+ const offers=state.premiumOffers||[],sales=state.premiumCardSales||[];
+ return `<div class="row wrap"><div><h3>Currency Offers</h3><p>Dollar prices use the in-game Dollars balance, not real payments.</p></div><button class="btn" onclick="addPremiumOffer()">＋ Add Offer</button></div>
+ ${offers.map((o,i)=>`<div class="panel" style="margin:10px 0"><div class="formgrid"><div class="field"><label>DOLLAR PRICE</label><input type="number" min="0.01" step="0.01" value="${o.dollars}" onchange="updatePremiumOffer(${i},'dollars',this.value)"></div><div class="field"><label>STELLAR FRACTURES</label><input type="number" min="1" value="${o.amount}" onchange="updatePremiumOffer(${i},'amount',this.value)"></div></div><button class="btn danger small" onclick="removePremiumOffer(${i})">Remove</button></div>`).join("")}
+ <hr style="margin:20px 0"><div class="row wrap"><div><h3>Premium Card Bundles</h3><p>Select cards and set a Stellar Fracture price.</p></div><button class="btn" onclick="addPremiumCardSale()">＋ Add Bundle</button></div>
+ ${sales.map((x,i)=>`<div class="panel" style="margin:10px 0"><div class="field"><label>BUNDLE NAME</label><input value="${esc(x.name)}" onchange="updatePremiumSale(${i},'name',this.value)"></div><div class="field"><label>STELLAR FRACTURES COST</label><input type="number" min="1" value="${x.cost}" onchange="updatePremiumSale(${i},'cost',this.value)"></div><label>SELECT CARDS</label><div class="grid">${cards().map(c=>`<label class="panel" style="display:flex;align-items:center;gap:6px"><input type="checkbox" style="width:auto" ${(x.cardIds||[]).map(String).includes(String(c.id))?"checked":""} onchange="togglePremiumSaleCard(${i},${c.id},this.checked)">${esc(title(c))} #${c.id}</label>`).join("")}</div><button class="btn danger small" onclick="removePremiumSale(${i})">Remove bundle</button></div>`).join("")}
+ <button class="btn" onclick="save();alert('Premium settings saved!')">Save Premium Shop Settings</button>`;
+}
+function addPremiumOffer(){state.premiumOffers.push({dollars:1,amount:60});save();renderCreate()}
+function updatePremiumOffer(i,k,v){let o=state.premiumOffers[i];if(o){o[k]=k==="dollars"?Math.max(.01,Number(v)||.01):Math.max(1,Math.floor(Number(v)||1));save()}}
+function removePremiumOffer(i){state.premiumOffers.splice(i,1);save();renderCreate()}
+function addPremiumCardSale(){state.premiumCardSales.push({name:"Card Bundle",cost:100,cardIds:[]});save();renderCreate()}
+function updatePremiumSale(i,k,v){let x=state.premiumCardSales[i];if(x){x[k]=k==="cost"?Math.max(1,Math.floor(Number(v)||1)):v;save()}}
+function togglePremiumSaleCard(i,id,on){let x=state.premiumCardSales[i];if(!x)return;x.cardIds=x.cardIds||[];if(on&&!x.cardIds.includes(Number(id)))x.cardIds.push(Number(id));if(!on)x.cardIds=x.cardIds.filter(v=>Number(v)!==Number(id));save()}
+function removePremiumSale(i){state.premiumCardSales.splice(i,1);save();renderCreate()}
+function openPremiumShop(tab="currency"){
+ const offers=state.premiumOffers||[],sales=state.premiumCardSales||[],packs=(state.packs||[]).filter(p=>p.currency==="fractures");
+ const tabs=`<div class="tabs" style="margin:12px 0 18px;flex-wrap:wrap"><button class="tab ${tab==="currency"?"active":""}" onclick="openPremiumShop('currency')">Currency</button><button class="tab ${tab==="cards"?"active":""}" onclick="openPremiumShop('cards')">Cards</button><button class="tab ${tab==="packs"?"active":""}" onclick="openPremiumShop('packs')">Premium Packs</button><button class="tab ${tab==="convert"?"active":""}" onclick="openPremiumShop('convert')">Convert</button></div>`;
+ const head=`<div class="row wrap"><div><h2>Premium Shop ✧</h2><p>Dollars: $${dollars().toFixed(2)} · Stellar Fractures: ✧ ${fractures()} · Stardust: ✦ ${money()}</p></div><button class="btn soft" onclick="render()">← Back</button></div>${tabs}`;
+ let body="";
+ if(tab==="currency")body=offers.length?`<div class="premium-grid">${offers.map((o,i)=>`<div class="premium-card"><h3>✧ ${Number(o.amount).toLocaleString()} Stellar Fractures</h3><p>$${Number(o.dollars).toFixed(2)} in-game Dollars</p><button class="btn" onclick="buyFractureOffer(${i})">Buy for $${Number(o.dollars).toFixed(2)}</button></div>`).join("")}</div>`:`<div class="empty">No currency offers configured.</div>`;
+ if(tab==="cards")body=sales.length?`<div class="premium-grid">${sales.map((x,i)=>`<div class="premium-card"><h3>${esc(x.name)}</h3><p>${(x.cardIds||[]).map(id=>{let c=cardById(id);return c?esc(title(c)):""}).join(", ")}</p><h3>✧ ${x.cost}</h3><button class="btn" onclick="buyPremiumSale(${i})" ${(x.cardIds||[]).length?"":"disabled"}>Buy Bundle</button></div>`).join("")}</div>`:`<div class="empty">No card bundles configured.</div>`;
+ if(tab==="packs")body=packs.length?`<div class="premium-grid">${packs.map(p=>`<div class="premium-card"><h3>${esc(p.name)}</h3><p>${(p.cardIds||[]).length} possible cards</p><h3>✧ ${p.cost} per pull</h3><button class="btn" onclick="openPackShop('${p.id}','pull')">Open Pack</button></div>`).join("")}</div>`:`<div class="empty">No Stellar Fracture packs.</div>`;
+ if(tab==="convert")body=`<div class="panel" style="max-width:520px"><h3>Convert Stellar Fractures to Stardust</h3><p>1 Stellar Fracture = 1 Stardust. One-way only.</p><label>AMOUNT · AVAILABLE ${fractures()}</label><input id="fractureConvert" type="range" min="0" max="${fractures()}" value="0" oninput="document.getElementById('convertNum').textContent=this.value"><p>Convert <b id="convertNum">0</b> Stellar Fractures</p><button class="btn" onclick="convertFractures()">Convert</button></div>`;
+ document.getElementById("appView").innerHTML=head+body;
+}
+function buyFractureOffer(i){let o=state.premiumOffers[i],a=activeAccount();if(!o||!a)return;let cost=Number(o.dollars)||0;if(dollars()<cost){alert("Not enough in-game Dollars.");return}a.dollars=Math.round((dollars()-cost)*100)/100;a.stellarFractures=fractures()+Number(o.amount||0);accountStats(a).dollarsSpent+=cost;save();openPremiumShop("currency")}
+function buyPremiumSale(i){let x=state.premiumCardSales[i],a=activeAccount();if(!x||!a)return;let cost=Number(x.cost)||0;if(fractures()<cost){alert("Not enough Stellar Fractures.");return}let ids=(x.cardIds||[]).filter(id=>cardById(id));if(!ids.length)return;a.stellarFractures-=cost;a.inventory=a.inventory||{};ids.forEach(id=>a.inventory[String(id)]=(Number(a.inventory[String(id)])||0)+1);accountStats(a).cardsFromFractures+=ids.length;save();openPremiumShop("cards")}
+function convertFractures(){let a=activeAccount(),n=Math.floor(Number(document.getElementById("fractureConvert")?.value)||0);if(!a||n<=0||fractures()<n)return;a.stellarFractures-=n;a.money=money()+n;save();openPremiumShop("convert")}
+function showAccountInfo(id){
+ let a=state.accounts.find(x=>x.id===id);if(!a)return;let st=accountStats(a),owned=Object.values(a.inventory||{}).reduce((n,v)=>n+Number(v||0),0),unique=Object.values(a.inventory||{}).filter(v=>Number(v)>0).length;
+ modal(`<div class="row"><h2>${esc(a.name)} · Account Info</h2><button class="star-close" onclick="closeModal()">✦</button></div><p><span class="tag">${spendTier(a)}</span></p><div class="info-list">
+ <div class="info-item">Total pulls<h3>${st.totalPulls}</h3></div><div class="info-item">Cards unlocked<h3>${unique}</h3></div><div class="info-item">Total cards owned<h3>${owned}</h3></div><div class="info-item">Stardust pulls<h3>${st.pullsStardust}</h3></div><div class="info-item">Fracture pulls<h3>${st.pullsFractures}</h3></div><div class="info-item">Cards from Stardust<h3>${st.cardsFromStardust||0}</h3></div><div class="info-item">Cards from Stellar Fractures<h3>${st.cardsFromFractures||0}</h3></div><div class="info-item">Dollars spent<h3>$${Number(st.dollarsSpent).toFixed(2)}</h3></div><div class="info-item">Card Match wins · 8 pairs<h3>${st.cardMatchWins8}</h3></div><div class="info-item">Card Match wins · 16 pairs<h3>${st.cardMatchWins16}</h3></div></div><p>Balances: $${Number(a.dollars||0).toFixed(2)} · ✧ ${Number(a.stellarFractures||0)} · ✦ ${Number(a.money||0)}</p>`);
+}
+
+function renderCardSetsMarkup(){
+ return `<div class="row wrap" style="margin-bottom:15px"><div><h3>Card Sets</h3><p>Manage the cards and artwork in your collections.</p></div><button class="btn" onclick="showSetForm()">＋ New Card Set</button></div>${state.sets.length?`<div class="grid">${state.sets.map(s=>`<div class="set-tile"><div class="set-swatch" style="background:linear-gradient(135deg,${s.secondColor||"#eadcf3"},#fff)">✧</div><h3>${esc(s.name)}</h3><p>${esc(s.secondName||"")}</p><p>${s.cards.length} cards</p><div class="row" style="margin-top:10px"><button class="btn small" onclick="manageSet('${s.id}')">Open</button><button class="btn soft small" onclick="showSetForm('${s.id}')">Edit</button></div></div>`).join("")}</div>`:`<div class="empty">No card sets yet. Create your first collection! ♡</div>`}`;
+}
+function showSetForm(id){let s=id?setById(id):null;modal(`<div class="row"><h2>${s?"Edit":"Create"} Card Set</h2><button class="star-close" onclick="closeModal()">✦</button></div><div class="field"><label>SET NAME</label><input id="setName" value="${esc(s?.name||"")}" placeholder="Collection name"></div><div class="field"><label>SECOND NAME</label><input id="setSecond" value="${esc(s?.secondName||"")}" placeholder="Volume, season, edition..."></div><div class="formgrid"><div class="field"><label>SECOND NAME COLOR</label><input id="setColor" type="color" value="${s?.secondColor||"#c39bd2"}"></div><div class="field"><label>CARD BACK SYMBOL (TEMPORARY)</label><input id="setBack" value="${esc(s?.backSymbol||"✧")}"></div></div><div class="field"><label>DESCRIPTION</label><textarea id="setDesc">${esc(s?.description||"")}</textarea></div><button class="btn" style="width:100%" onclick="saveSet('${s?.id||""}')">Save Card Set</button>${s?`<button class="btn danger" style="width:100%;margin-top:9px" onclick="deleteSet('${s.id}')">Delete Set and All Its Cards</button>`:""}`)}
+function saveSet(id){let name=document.getElementById("setName").value.trim();if(!name){alert("Set name is required.");return}let d={name,secondName:document.getElementById("setSecond").value.trim(),secondColor:document.getElementById("setColor").value,backSymbol:document.getElementById("setBack").value||"✧",description:document.getElementById("setDesc").value,titleReward:document.getElementById("setTitleReward").value.trim(),titleRarity:document.getElementById("setTitleRarity").value};if(id)Object.assign(setById(id),d);else state.sets.push({id:"set_"+Date.now(),...d,cards:[]});save();closeModal();renderCreate()}
+function deleteSet(id){if(!confirm("Delete this set and all its cards?"))return;let s=setById(id);s.cards.forEach(c=>state.accounts.forEach(a=>delete a.inventory[String(c.id)]));state.sets=state.sets.filter(s=>s.id!==id);save();closeModal();renderCreate()}
+function manageSet(id){state.activeSetId=id;renderManageSet()}
+function renderManageSet(){let s=activeSet();if(!s){renderCreate();return}document.getElementById("appView").innerHTML=`<div class="row wrap" style="margin-bottom:15px"><div><h2>${esc(s.name)}</h2><p>${esc(s.secondName||"")} · ${s.cards.length} cards</p></div><div class="row"><button class="btn soft small" onclick="showSetForm('${s.id}')">Edit Set</button><button class="btn small" onclick="showCardForm()">＋ Add Card</button></div></div><div class="panel" style="margin-bottom:14px"><b>Set description</b><p>${esc(s.description||"No description yet.")}</p></div>${s.cards.length?`<div class="grid">${s.cards.map(c=>`<div class="cardbox"><div class="inventory-art shop-art" style="--rarity:${rarityColors[c.rarity]||"#d9c6e7"}">${artworkMarkup(c.design||[])}</div><b>${esc(title(c))}</b><div class="row" style="margin-top:7px"><span class="tag ${c.rarity}">${c.rarity}</span><span class="muted">#${c.id}</span></div><p class="muted">Value: ${Number(c.value).toLocaleString()}</p><div class="row wrap"><button class="btn small" onclick="showCardForm(${c.id})">Info</button><button class="btn secondary small" onclick="startDesign(${c.id})">Design</button><button class="btn danger small" onclick="deleteCard(${c.id})">Delete</button></div></div>`).join("")}</div>`:`<div class="empty">This set is waiting for its first card! ♡<br><br><button class="btn" onclick="showCardForm()">Add your first card</button></div>`}<button class="btn soft" style="margin-top:16px" onclick="renderCreate()">← All Card Sets</button>`}
+function showCardForm(id){let c=id?cardById(id):null;modal(`<div class="row"><h2>${c?"Edit":"Add"} Card</h2><button class="star-close" onclick="closeModal()">✦</button></div><div class="field"><label>UNIQUE CARD ID (GLOBAL)</label><input id="cardId" type="number" min="1" value="${c?.id??state.nextCardId}" ${c?"disabled":""}><small class="muted">Displayed as #number. Unique across every set.</small></div><div class="formgrid"><div class="field"><label>CARD NAME</label><input id="cardName" value="${esc(c?.name||"")}" placeholder="Card name"></div><div class="field"><label>SECOND NAME</label><input id="cardSecond" value="${esc(c?.secondName||"")}" placeholder="Optional title"></div></div><div class="field"><label>DESCRIPTION</label><textarea id="cardDesc">${esc(c?.description||"")}</textarea></div><div class="field"><label>STORY</label><textarea id="cardStory">${esc(c?.story||"")}</textarea></div><div class="formgrid"><div class="field"><label>RARITY</label><select id="cardRarity">${["Basic","Rare","Epic","Stellar","Mystical","Exclusive"].map(r=>`<option ${c?.rarity===r?"selected":""}>${r}</option>`).join("")}</select></div><div class="field"><label>VALUE (DISPLAY ONLY)</label><input id="cardValue" type="number" min="0" value="${c?.value??0}"></div></div><div class="field"><label>RADIANT VALUE · LEAVE BLANK TO DISABLE RADIANT</label><input id="cardRadiantValue" type="number" min="0" step="0.01" value="${c?.radiantValue??''}"></div><div class="formgrid"><div class="field"><label>STARTER SYMBOL (OPTIONAL)</label><input id="cardSymbol" value="${esc(c?.symbol||"✧")}" maxlength="5"></div><div class="field"><label>STARTER BACKGROUND</label><input id="cardArtColor" type="color" value="${c?.artColor||"#eee4fa"}"></div></div><div class="notice">After saving, use the Design button to open the full shape-based card maker.</div><button class="btn" style="width:100%;margin-top:12px" onclick="saveCard(${c?.id??"null"})">Save Card Information</button>`)}
+function saveCard(editId){let s=activeSet(),id=editId??Number(document.getElementById("cardId").value),name=document.getElementById("cardName").value.trim();if(!Number.isInteger(Number(id))||Number(id)<=0){alert("Enter a positive whole-number ID.");return}if(!name){alert("Card name is required.");return}if(!editId&&cards().some(c=>Number(c.id)===Number(id))){alert("That ID is already used in another card set.");return}let d={id:Number(id),name,secondName:document.getElementById("cardSecond").value.trim(),description:document.getElementById("cardDesc").value,story:document.getElementById("cardStory").value,rarity:document.getElementById("cardRarity").value,value:Math.max(0,Number(document.getElementById("cardValue").value)||0),symbol:document.getElementById("cardSymbol").value||"✧",artColor:document.getElementById("cardArtColor").value,backSymbol:s.backSymbol||"✧",design:cardById(id)?.design||[]};if(editId)Object.assign(s.cards.find(x=>x.id===Number(editId)),d);else{s.cards.push(d);state.nextCardId=Math.max(state.nextCardId,Number(id)+1)}save();closeModal();renderManageSet()}
+function deleteCard(id){if(!confirm("Delete this card and remove it from all player inventories?"))return;state.sets.forEach(s=>s.cards=s.cards.filter(c=>c.id!==id));state.accounts.forEach(a=>delete a.inventory[String(id)]);save();renderManageSet()}
+function accountSettings(){let a=activeAccount();modal(`<div class="row"><h2>Account Settings</h2><button class="star-close" onclick="closeModal()">✦</button></div><div class="field"><label>PLAYER NAME</label><input id="accName" value="${esc(a.name)}"></div><div class="field"><label>STARDUST BALANCE</label><input id="accMoney" type="number" min="0" value="${a.money}"></div><div class="field"><label>DOLLARS BALANCE</label><input id="accDollars" type="number" min="0" step="0.01" value="${Number(a.dollars||0)}"></div><div class="field"><label>STELLAR FRACTURES BALANCE</label><input id="accFractures" type="number" min="0" value="${Number(a.stellarFractures||0)}"></div><button class="btn" style="width:100%" onclick="saveActiveAccount()">Save</button><button class="btn soft" style="width:100%;margin-top:8px" onclick="closeModal();switchAccount()">Switch account</button>`)}
+function saveActiveAccount(){let n=document.getElementById("accName").value.trim(),m=Number(document.getElementById("accMoney").value),d=Number(document.getElementById("accDollars").value),f=Number(document.getElementById("accFractures").value);if(!n||!Number.isFinite(m)||m<0||!Number.isFinite(d)||d<0||!Number.isFinite(f)||f<0){alert("Enter valid account details.");return}let a=activeAccount();a.name=n;a.money=Math.floor(m);a.dollars=d;a.stellarFractures=Math.floor(f);save();closeModal();render()}
+
+/* Shape-based card designer: each card stores its own vector-like objects. */
+let selectedObjectId=null,dragState=null;
+function uid(){return "obj_"+Date.now()+"_"+Math.random().toString(36).slice(2,6)}
+function defaultDesign(){return [
+{id:uid(),type:"rect",x:35,y:35,w:680,h:980,fill:"#f7edf8",stroke:"#d8b8dc",strokeWidth:12,radius:48,rotation:0,name:"Soft card background"},
+{id:uid(),type:"star",x:275,y:175,w:200,h:200,fill:"#d6b8e8",stroke:"#ffffff",strokeWidth:5,radius:0,rotation:0,name:"Star decoration"},
+{id:uid(),type:"text",x:95,y:485,w:560,h:95,fill:"#795b85",stroke:"none",strokeWidth:0,radius:0,rotation:0,text:"Your Card Title",fontSize:52,name:"Title"}
+]}
+function designCard(){return cardById(state.editingCardId)}
+function startDesign(id){state.editingCardId=Number(id);let c=designCard();if(!c.design||!c.design.length)c.design=defaultDesign();selectedObjectId=c.design[0]?.id||null;save();renderDesignEditor()}
+function renderDesignEditor(){let c=designCard();if(!c){state.editingCardId=null;renderManageSet();return}
+document.getElementById("mainTabs").classList.add("hidden");
+document.getElementById("appView").innerHTML=`<div class="row wrap" style="margin-bottom:12px"><div><h2>Card Design Studio ✿</h2><p>${esc(title(c))} · #${c.id} · Individual card design</p></div><div class="row wrap"><button class="btn soft small" onclick="undoNotReady()" title="Undo is planned for a later editor pass">Undo</button><button class="btn soft small" onclick="saveDesign()">Save</button><button class="btn small" onclick="exitDesign()">Save & Exit</button></div></div>
+<div class="editor">
+ <aside class="editor-panel editor-left"><h3 class="editor-heading">Add elements</h3><div class="tool-grid">
+ <button class="tool" onclick="addObject('rect')">▭ Rectangle</button><button class="tool" onclick="addObject('roundrect')">▢ Rounded</button>
+ <button class="tool" onclick="addObject('circle')">○ Circle</button><button class="tool" onclick="addObject('ellipse')">⬭ Ellipse</button>
+ <button class="tool" onclick="addObject('triangle')">△ Triangle</button><button class="tool" onclick="addObject('star')">☆ Star</button>
+ <button class="tool" onclick="addObject('diamond')">◇ Diamond</button><button class="tool" onclick="addObject('hexagon')">⬡ Hexagon</button>
+ <button class="tool" onclick="addObject('text')">T Text</button>
+ </div><hr><h3 class="editor-heading">Layers</h3><div class="layer-list" id="layerList"></div><button class="btn danger small" style="width:100%;margin-top:9px" onclick="deleteSelected()">Delete selected</button><div class="editor-status" id="saveStatus">Saved locally</div></aside>
+ <section class="editor-center"><div class="editor-toolbar"><button class="btn soft small" onclick="moveLayer(-1)">↑ Forward</button><button class="btn soft small" onclick="moveLayer(1)">↓ Backward</button><button class="btn soft small" onclick="duplicateSelected()">Duplicate</button><button class="btn soft small" onclick="addObject('text')">＋ Text</button></div>
+ <div class="canvas-wrap"><svg id="designSvg" class="design-svg" viewBox="-375 -525 750 1050" xmlns="http://www.w3.org/2000/svg" aria-label="Card design canvas"><defs><linearGradient id="prism"><stop offset="0%" stop-color="#f2a6d2"/><stop offset="25%" stop-color="#b8a4ed"/><stop offset="50%" stop-color="#91d6e4"/><stop offset="75%" stop-color="#a9dfb8"/><stop offset="100%" stop-color="#f2d47b"/></linearGradient></defs>${renderSvgObjects(c)}</svg></div><p class="muted" style="text-align:center">Select an object, then drag it on the canvas. Drag the small corner handle to resize.</p></section>
+ <aside class="editor-panel editor-right"><div><h3 class="editor-heading">Object properties</h3><div id="properties"></div></div><div><hr><h3 class="editor-heading">Card preview</h3><div class="muted">Rarity border: <b>${esc(c.rarity)}</b></div><div class="card-preview" style="--rarity:${rarityColors[c.rarity]};margin-top:9px"><div class="card-face" style="background:transparent;position:relative">${renderMiniPreview(c)}</div><div class="card-meta"><b style="font-size:12px">${esc(title(c))}</b><div class="row"><span class="tag ${c.rarity}">${c.rarity}</span><span>#${c.id}</span></div></div></div></div></aside>
+</div>`;
+drawEditorPanels();attachCanvasEvents()}
+function renderSvgObjects(c){return (c.design||[]).map(o=>svgObject(o)).join("")}
+function svgObject(o){let common=`class="obj" data-id="${esc(o.id)}" transform="rotate(${Number(o.rotation)||0} ${o.x+o.w/2} ${o.y+o.h/2})" fill="${esc(o.fill||"none")}" stroke="${esc(o.stroke||"none")}" stroke-width="${Number(o.strokeWidth)||0}"`;let shape="";
+if(o.type==="rect"||o.type==="roundrect")shape=`<rect ${common} x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" rx="${o.type==="roundrect"?Math.max(0,o.radius||30):Math.max(0,o.radius||0)}"/>`;
+else if(o.type==="circle"||o.type==="ellipse")shape=`<ellipse ${common} cx="${o.x+o.w/2}" cy="${o.y+o.h/2}" rx="${o.w/2}" ry="${o.h/2}"/>`;
+else if(["triangle","star","diamond","hexagon"].includes(o.type))shape=`<polygon ${common} points="${polygonPoints(o)}"/>`;
+else if(o.type==="text")shape=`<text ${common} x="${o.x}" y="${o.y+o.h*.72}" font-size="${o.fontSize||48}" font-family="Trebuchet MS, sans-serif" font-weight="700" stroke-linejoin="round">${esc(o.text||"Text")}</text>`;
+let selection=selectedObjectId===o.id?`<rect class="selected-outline" x="${o.x-5}" y="${o.y-5}" width="${o.w+10}" height="${o.h+10}" transform="rotate(${Number(o.rotation)||0} ${o.x+o.w/2} ${o.y+o.h/2})"/><rect data-handle="resize" data-id="${esc(o.id)}" class="resize-handle" x="${o.x+o.w-8}" y="${o.y+o.h-8}" width="16" height="16"/>`:"";
+return `<g>${shape}${selection}</g>`}
+function polygonPoints(o){let n=o.type==="triangle"?3:o.type==="diamond"?4:o.type==="hexagon"?6:10;let pts=[];for(let i=0;i<n;i++){let a=(Math.PI*2*i/n)-(Math.PI/2);let r=o.type==="star"?(i%2===0?1:.45):1;pts.push((o.x+o.w/2+Math.cos(a)*o.w/2*r).toFixed(1)+","+(o.y+o.h/2+Math.sin(a)*o.h/2*r).toFixed(1))}return pts.join(" ")}
+function renderMiniPreview(c){if(c.design?.length){return `<svg viewBox="-375 -525 750 1050" style="position:absolute;inset:0;width:100%;height:100%">${renderSvgObjects(c)}</svg>`}return `<div class="art-symbol">${esc(c.symbol||"✧")}</div><strong>${esc(c.name)}</strong><small>${esc(c.secondName)}</small>`}
+function addObject(type){let c=designCard();if(!c)return;let o={id:uid(),type,x:150+Math.round(Math.random()*60),y:170+Math.round(Math.random()*60),w:type==="text"?450:180,h:type==="text"?90:180,fill:type==="text"?"#795b85":"#d8b9e8",stroke:"#ffffff",strokeWidth: type==="text"?0:4,radius:type==="roundrect"?35:0,rotation:0,name:type[0].toUpperCase()+type.slice(1)};if(type==="text"){o.text="Your Text";o.fontSize=52}c.design.push(o);selectedObjectId=o.id;save();renderDesignEditor()}
+function drawEditorPanels(){let c=designCard();document.getElementById("layerList").innerHTML=[...c.design].reverse().map(o=>`<div class="layer ${o.id===selectedObjectId?"active":""}" onclick="selectObject('${o.id}')"><span>${esc(o.name||o.type)}</span><span>${o.type}</span></div>`).join("")||'<div class="muted">No objects yet.</div>';let o=c.design.find(x=>x.id===selectedObjectId);let p=document.getElementById("properties");if(!o){p.innerHTML='<p class="muted">Select an object on the canvas or add a new one.</p>';return}
+p.innerHTML=`<div class="field"><label>OBJECT NAME</label><input value="${esc(o.name||"")}" onchange="prop('name',this.value)"></div>${o.type==="text"?`<div class="field"><label>TEXT</label><textarea onchange="prop('text',this.value)">${esc(o.text||"")}</textarea></div><div class="field"><label>FONT SIZE</label><input type="number" min="8" max="250" value="${o.fontSize||48}" onchange="prop('fontSize',this.value)"></div>`:""}
+<div class="prop-row"><div class="field"><label>X POSITION</label><input type="number" value="${Math.round(o.x)}" onchange="prop('x',this.value)"></div><div class="field"><label>Y POSITION</label><input type="number" value="${Math.round(o.y)}" onchange="prop('y',this.value)"></div><div class="field"><label>WIDTH</label><input type="number" min="10" value="${Math.round(o.w)}" onchange="prop('w',this.value)"></div><div class="field"><label>HEIGHT</label><input type="number" min="10" value="${Math.round(o.h)}" onchange="prop('h',this.value)"></div></div>
+<div class="field"><label>FILL COLOR</label><input type="color" value="${toHex(o.fill)}" onchange="prop('fill',this.value)"></div><div class="field"><label>OUTLINE COLOR</label><input type="color" value="${toHex(o.stroke)}" onchange="prop('stroke',this.value)"></div>
+<div class="prop-row"><div class="field"><label>OUTLINE WIDTH</label><input type="number" min="0" max="40" value="${o.strokeWidth||0}" onchange="prop('strokeWidth',this.value)"></div><div class="field"><label>ROTATION °</label><input type="number" value="${o.rotation||0}" onchange="prop('rotation',this.value)"></div></div>
+${["rect","roundrect"].includes(o.type)?`<div class="field"><label>CORNER ROUNDING · ${Math.round(Number(o.radius)||0)}%</label><input type="range" min="0" max="45" value="${Math.min(45,o.radius||0)}" oninput="propLive('radius',this.value)"></div>`:""}
+<button class="btn soft small" style="width:100%" onclick="duplicateSelected()">Duplicate object</button>`;
+}
+function toHex(color){if(!color||color==="none"||color.startsWith("url"))return "#ffffff";if(color.startsWith("#"))return color.length===4?"#"+color[1]+color[1]+color[2]+color[2]+color[3]+color[3]:color;return "#ffffff"}
+function selectObject(id){selectedObjectId=id;refreshEditor()}
+function prop(k,v){let o=designCard().design.find(x=>x.id===selectedObjectId);if(!o)return;o[k]=["x","y","w","h","rotation","fontSize","strokeWidth","radius","sides","starPoints","pointHeight","dipDepth"].includes(k)?Number(v):v;if(k==="w"||k==="h")o[k]=Math.max(10,o[k]);save();refreshEditor()}
+function propLive(k,v){let o=designCard().design.find(x=>x.id===selectedObjectId);if(o){o[k]=Number(v);refreshSvgOnly()}}
+function refreshSvgOnly(){let svg=document.getElementById("designSvg");if(svg)svg.innerHTML=`<defs><linearGradient id="prism"><stop offset="0%" stop-color="#f2a6d2"/><stop offset="25%" stop-color="#b8a4ed"/><stop offset="50%" stop-color="#91d6e4"/><stop offset="75%" stop-color="#a9dfb8"/><stop offset="100%" stop-color="#f2d47b"/></linearGradient></defs>${renderSvgObjects(designCard())}`}
+function refreshEditor(){refreshSvgOnly();drawEditorPanels();attachCanvasEvents()}
+function attachCanvasEvents(){let svg=document.getElementById("designSvg");if(!svg)return;svg.onpointerdown=e=>{let handle=e.target.closest("[data-handle]"),obj=e.target.closest("[data-id]");if(!obj)return;let id=obj.dataset.id;selectedObjectId=id;let o=designCard().design.find(x=>x.id===id);if(!o)return;let pt=svgPoint(svg,e);dragState={id,mode:handle?"resize":"move",startX:pt.x,startY:pt.y,x:o.x,y:o.y,w:o.w,h:o.h};svg.setPointerCapture(e.pointerId);refreshEditor()};svg.onpointermove=e=>{if(!dragState)return;let pt=svgPoint(svg,e),o=designCard().design.find(x=>x.id===dragState.id);if(!o)return;let dx=pt.x-dragState.startX,dy=pt.y-dragState.startY;if(dragState.mode==="move"){o.x=dragState.x+dx;o.y=dragState.y+dy}else{o.w=Math.max(15,dragState.w+dx*2);o.h=Math.max(15,dragState.h+dy*2)}refreshSvgOnly()};svg.onpointerup=()=>{if(dragState){dragState=null;save();drawEditorPanels();attachCanvasEvents()}};svg.onpointercancel=()=>{dragState=null}}
+function svgPoint(svg,e){let r=svg.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*750,y:(e.clientY-r.top)/r.height*1050}}
+function deleteSelected(){let c=designCard();c.design=c.design.filter(o=>o.id!==selectedObjectId);selectedObjectId=c.design.at(-1)?.id||null;save();refreshEditor()}
+function duplicateSelected(){let c=designCard(),o=c.design.find(x=>x.id===selectedObjectId);if(!o)return;let copy=structuredClone(o);copy.id=uid();copy.x+=24;copy.y+=24;copy.name=(o.name||o.type)+" copy";c.design.push(copy);selectedObjectId=copy.id;save();refreshEditor()}
+function moveLayer(direction){let a=designCard().design,i=a.findIndex(o=>o.id===selectedObjectId);if(i<0)return;let j=i+(direction===-1?1:-1);if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();refreshEditor()}
+function saveDesign(){save();let el=document.getElementById("saveStatus");if(el)el.textContent="✧ Design saved locally"}
+function exitDesign(){saveDesign();state.editingCardId=null;document.getElementById("mainTabs").classList.remove("hidden");renderManageSet()}
+function undoNotReady(){alert("Undo and redo are planned for the next editor update. Your current design is saved automatically.")}
+function modal(html){document.getElementById("modalContent").innerHTML=html;document.getElementById("modalBackdrop").classList.add("show")}
+function closeModal(){document.getElementById("modalBackdrop").classList.remove("show")}
+document.getElementById("modalBackdrop").addEventListener("click",e=>{if(e.target.id==="modalBackdrop")closeModal()});
+
+// Convert saved legacy polygon types into editable point-based polygons.
+function legacyPolygonPoints(o){let n=o.type==="triangle"?3:o.type==="diamond"?4:o.type==="hexagon"?6:10,pts=[];for(let i=0;i<n;i++){let a=(Math.PI*2*i/n)-Math.PI/2,r=o.type==="star"?(i%2===0?1:.45):1;pts.push([Math.cos(a)*r,Math.sin(a)*r])}o.type="polygon";return pts}
+// ===== CARDVERSE DESIGN CORRECTIONS =====
+// Cards start with an actually blank canvas. Remove legacy demo symbols/art colors.
+state.sets.forEach(set=>{
+  set.backDesign = Array.isArray(set.backDesign) ? set.backDesign : [];
+  set.cards.forEach(card=>{
+    card.design = Array.isArray(card.design) ? card.design : [];
+    card.design.forEach(o=>{if(!o.centerOrigin){o.x=(Number(o.x)||0)+(Number(o.w)||0)/2-375;o.y=(Number(o.y)||0)+(Number(o.h)||0)/2-525;o.centerOrigin=true;if(["triangle","star","diamond","hexagon"].includes(o.type)){o.points=(o.points&&o.points.length>=3)?o.points:legacyPolygonPoints(o)}}});
+    delete card.symbol; delete card.artColor; delete card.backSymbol;
+  });
+  set.backDesign.forEach(o=>{if(!o.centerOrigin){o.x=(Number(o.x)||0)+(Number(o.w)||0)/2-375;o.y=(Number(o.y)||0)+(Number(o.h)||0)/2-525;o.centerOrigin=true;if(["triangle","star","diamond","hexagon"].includes(o.type))o.points=legacyPolygonPoints(o)}});
+});
+
+function normalizeStarObjects(){
+ const all=[];
+ (state.sets||[]).forEach(s=>{
+  (s.cards||[]).forEach(c=>(c.design||[]).forEach(o=>all.push(o)));
+  (s.backDesign||[]).forEach(o=>all.push(o));
+ });
+ all.forEach(o=>{
+  if(o.type==="star"){
+   o.starPoints=Math.max(3,Math.min(24,Number(o.starPoints)||5));
+   if(o.pointHeight==null)o.pointHeight=100;
+   if(o.dipDepth==null)o.dipDepth=55;
+  }
+ });
+}
+normalizeStarObjects();
+state.designSide = "front";
+selectedObjectId = null; dragState = null;
+
+function artworkMarkup(design){
+  if(!design || !design.length) return '<div class="blank-art"></div>';
+  return `<svg class="artwork-svg" viewBox="-375 -525 750 1050" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="prism"><stop offset="0%" stop-color="#f2a6d2"/><stop offset="25%" stop-color="#b8a4ed"/><stop offset="50%" stop-color="#91d6e4"/><stop offset="75%" stop-color="#a9dfb8"/><stop offset="100%" stop-color="#f2d47b"/></linearGradient></defs>${design.map(o=>svgObject(o,false)).join("")}</svg>`;
+}
+function inventoryCard(c){
+ return `<div class="cardbox inventory-card" onclick="openCard(${c.id})"><div class="inventory-art" style="--rarity:${rarityColors[c.rarity]||'#d9c6e7'}">${artworkMarkup(c.design)}</div><div class="row"><b style="font-size:13px">${esc(c.name)}</b><span class="quantity">×${inv()[String(c.id)]||0}</span></div><div class="row" style="margin-top:6px"><span class="tag ${c.rarity}">${c.rarity}</span><span class="muted">#${c.id}</span></div></div>`;
+}
+function openCard(id){
+ const c=cardById(id); if(!c)return; const set=setById(c.setId); let back=false;
+ modal(`<div class="row"><h2>${esc(title(c))}</h2><button class="star-close" onclick="closeModal()">✦</button></div>
+ <div class="card-preview" style="--rarity:${rarityColors[c.rarity]||'#d9c6e7'}"><div class="viewer-art" id="viewerArt">${artworkMarkup(c.design)}</div><div class="card-meta"><div class="row"><span class="tag ${c.rarity}">${c.rarity}</span><span>#${c.id}</span></div></div></div>
+ <div class="card-controls"><button class="btn secondary" id="flipBtn">↻ Flip</button><button class="btn" id="infoBtn">ⓘ Info</button></div>
+ <div id="extraInfo" class="notice" style="margin-top:12px">You own ×${inv()[String(c.id)]||0} copies.</div>`);
+ document.getElementById("flipBtn").onclick=()=>{back=!back;document.getElementById("viewerArt").innerHTML=artworkMarkup(back?(set?.backDesign||[]):(c.design||[]))};
+ document.getElementById("infoBtn").onclick=()=>document.getElementById("extraInfo").innerHTML=`<b>${esc(title(c))}</b><p>${esc(c.description)}</p><hr><b>Value</b><p>✧ ${Number(c.value).toLocaleString()}</p><hr><b>Story</b><p>${esc(c.story)}</p>`;
+}
+function renderManageSet(){
+ const set=activeSet(); if(!set){renderCreate();return}
+ document.getElementById("appView").innerHTML=`<div class="row wrap" style="margin-bottom:15px"><div><h2>${esc(set.name)}</h2><p>${esc(set.secondName||"")} · ${set.cards.length} cards</p></div><div class="row wrap"><button class="btn soft small" onclick="showSetForm('${set.id}')">Edit Set</button><button class="btn secondary small" onclick="startBackDesign('${set.id}')">Design Card Back</button><button class="btn small" onclick="showCardForm()">＋ Add Card</button></div></div>
+ <div class="panel" style="margin-bottom:14px"><b>Set description</b><p>${esc(set.description||"No description yet.")}</p><div class="muted">Card back design is shared by every card in this set.</div></div>
+ ${set.cards.length?`<div class="grid">${set.cards.map(c=>`<div class="cardbox"><div class="inventory-art" style="--rarity:${rarityColors[c.rarity]||'#d9c6e7'}">${artworkMarkup(c.design)}</div><b>${esc(title(c))}</b><div class="row" style="margin-top:7px"><span class="tag ${c.rarity}">${c.rarity}</span><span class="muted">#${c.id}</span></div><p class="muted">Value: ${Number(c.value).toLocaleString()}</p><div class="row wrap"><button class="btn small" onclick="showCardForm(${c.id})">Info</button><button class="btn secondary small" onclick="startDesign(${c.id})">Design Front</button><button class="btn danger small" onclick="deleteCard(${c.id})">Delete</button></div></div>`).join("")}</div>`:`<div class="empty">This set is waiting for its first card! ♡<br><br><button class="btn" onclick="showCardForm()">Add your first card</button></div>`}
+ <button class="btn soft" style="margin-top:16px" onclick="renderCreate()">← All Card Sets</button>`;
+}
+function showSetForm(id){
+ const set=id?setById(id):null;
+ modal(`<div class="row"><h2>${set?"Edit":"Create"} Card Set</h2><button class="star-close" onclick="closeModal()">✦</button></div>
+ <div class="field"><label>SET NAME</label><input id="setName" value="${esc(set?.name||"")}" placeholder="Collection name"></div>
+ <div class="field"><label>SECOND NAME</label><input id="setSecond" value="${esc(set?.secondName||"")}" placeholder="Volume, season, edition..."></div>
+ <div class="field"><label>SECOND NAME COLOR</label><input id="setColor" type="color" value="${set?.secondColor||"#c39bd2"}"></div>
+ <div class="field"><label>DESCRIPTION</label><textarea id="setDesc">${esc(set?.description||"")}</textarea></div><div class="field"><label>SET COMPLETION TITLE REWARD (OPTIONAL)</label><input id="setTitleReward" value="${esc(set?.titleReward||"")}" placeholder="e.g. Celestial Collector"></div><div class="field"><label>TITLE RARITY</label><select id="setTitleRarity">${["Basic","Rare","Epic","Stellar","Mystical","Exclusive"].map(r=>`<option ${set?.titleRarity===r?"selected":""}>${r}</option>`).join("")}</select></div>
+ <div class="notice">Design the shared card back separately using the Design Card Back button inside this set.</div>
+ <button class="btn" style="width:100%;margin-top:12px" onclick="saveSet('${set?.id||""}')">Save Card Set</button>
+ ${set?`<button class="btn danger" style="width:100%;margin-top:9px" onclick="deleteSet('${set.id}')">Delete Set and All Its Cards</button>`:""}`);
+}
+function saveSet(id){
+ const name=document.getElementById("setName").value.trim(); if(!name){alert("Set name is required.");return}
+ const data={name,secondName:document.getElementById("setSecond").value.trim(),secondColor:document.getElementById("setColor").value,description:document.getElementById("setDesc").value,titleReward:document.getElementById("setTitleReward").value.trim(),titleRarity:document.getElementById("setTitleRarity").value};
+ if(id)Object.assign(setById(id),data);else state.sets.push({id:"set_"+Date.now(),...data,cards:[],backDesign:[]});
+ save();closeModal();renderCreate();
+}
+function showCardForm(id){
+ const c=id?cardById(id):null;
+ modal(`<div class="row"><h2>${c?"Edit":"Add"} Card</h2><button class="star-close" onclick="closeModal()">✦</button></div>
+ <div class="field"><label>UNIQUE CARD ID (GLOBAL)</label><input id="cardId" type="number" min="1" value="${c?.id??state.nextCardId}" ${c?"disabled":""}><small class="muted">Displayed as #number. Unique across every set.</small></div>
+ <div class="formgrid"><div class="field"><label>CARD NAME</label><input id="cardName" value="${esc(c?.name||"")}" placeholder="Card name"></div><div class="field"><label>SECOND NAME</label><input id="cardSecond" value="${esc(c?.secondName||"")}" placeholder="Optional title"></div></div>
+ <div class="field"><label>DESCRIPTION</label><textarea id="cardDesc">${esc(c?.description||"")}</textarea></div><div class="field"><label>STORY</label><textarea id="cardStory">${esc(c?.story||"")}</textarea></div>
+ <div class="formgrid"><div class="field"><label>RARITY</label><select id="cardRarity">${["Basic","Rare","Epic","Stellar","Mystical","Exclusive"].map(r=>`<option ${c?.rarity===r?"selected":""}>${r}</option>`).join("")}</select></div><div class="field"><label>VALUE (DISPLAY ONLY)</label><input id="cardValue" type="number" min="0" value="${c?.value??0}"></div></div><div class="field"><label>RADIANT VALUE · LEAVE BLANK TO DISABLE RADIANT</label><input id="cardRadiantValue" type="number" min="0" step="0.01" value="${c?.radiantValue??''}"></div>
+ <div class="notice">No starter artwork or symbols are added. Your card front is exactly what you create in Design Front.</div>
+ <button class="btn" style="width:100%;margin-top:12px" onclick="saveCard(${c?.id??"null"})">Save Card Information</button>`);
+}
+function saveCardOriginal(editId){
+ const set=activeSet(),id=editId??Number(document.getElementById("cardId").value),name=document.getElementById("cardName").value.trim();
+ if(!Number.isInteger(Number(id))||Number(id)<=0){alert("Enter a positive whole-number ID.");return}
+ if(!name){alert("Card name is required.");return}
+ if(!editId&&cards().some(c=>Number(c.id)===Number(id))){alert("That ID is already used in another card set.");return}
+ const data={id:Number(id),name,secondName:document.getElementById("cardSecond").value.trim(),description:document.getElementById("cardDesc").value,story:document.getElementById("cardStory").value,rarity:document.getElementById("cardRarity").value,value:Math.max(0,Number(document.getElementById("cardValue").value)||0),radiantValue:document.getElementById("cardRadiantValue")?.value.trim()===""?null:Math.max(0,Number(document.getElementById("cardRadiantValue").value)||0),design:cardById(id)?.design||[]};
+ if(editId)Object.assign(set.cards.find(x=>x.id===Number(editId)),data);else{set.cards.push(data);state.nextCardId=Math.max(state.nextCardId,Number(id)+1)}
+ save();closeModal();renderManageSet();
+}
+function startDesign(id){state.editingCardId=Number(id);state.designSide="front";const c=designCard();c.design=c.design||[];selectedObjectId=c.design[0]?.id||null;save();renderDesignEditor()}
+function startBackDesign(setId){state.activeSetId=setId;state.editingCardId="back";state.designSide="back";const set=setById(setId);set.backDesign=set.backDesign||[];selectedObjectId=set.backDesign[0]?.id||null;save();renderDesignEditor()}
+function currentDesignOwner(){return state.designSide==="back"?setById(state.activeSetId):designCard()}
+function currentDesign(){const owner=currentDesignOwner();return state.designSide==="back"?(owner?.backDesign||[]):(owner?.design||[])}
+function renderDesignEditor(){
+ const owner=currentDesignOwner();if(!owner){state.editingCardId=null;renderManageSet();return}
+ const isBack=state.designSide==="back",card=isBack?null:owner;
+ document.getElementById("mainTabs").classList.add("hidden");
+ document.getElementById("appView").innerHTML=`<div class="row wrap" style="margin-bottom:12px"><div><h2>${isBack?"Card Back":"Card Front"} Design Studio ✿</h2><p>${isBack?esc(owner.name)+" · Shared by every card in this set":esc(title(card))+" · #"+card.id+" · Individual front design"}</p></div><div class="row wrap"><button class="btn soft small" onclick="switchDesignSide()">${isBack?"Edit a Card Front":"Edit Set Back"}</button><button class="btn soft small" onclick="saveDesign()">Save</button><button class="btn small" onclick="exitDesign()">Save & Exit</button></div></div>
+ <div class="editor">
+ <aside class="editor-panel editor-left"><h3 class="editor-heading">Add shapes & text</h3><div class="tool-grid">
+ <button class="tool" onclick="addObject('rect')">▭ Rectangle</button><button class="tool" onclick="addObject('roundrect')">▢ Rounded</button><button class="tool" onclick="addObject('circle')">○ Circle</button><button class="tool" onclick="addObject('ellipse')">⬭ Ellipse</button><button class="tool" onclick="addObject('polygon')">⬡ Polygon</button><button class="tool" onclick="addObject('star')">☆ Star</button><button class="tool" onclick="addObject('text')">T Text</button></div>
+ <hr><h3 class="editor-heading">Layers</h3><div class="layer-list" id="layerList"></div><button class="btn danger small" style="width:100%;margin-top:9px" onclick="deleteSelected()">Delete selected</button><div class="editor-status" id="saveStatus">Saved locally</div></aside>
+ <section class="editor-center"><div class="editor-toolbar"><button class="btn soft small" onclick="moveLayer(-1)">↑ Forward</button><button class="btn soft small" onclick="moveLayer(1)">↓ Backward</button><button class="btn soft small" onclick="duplicateSelected()">Duplicate</button><button class="btn soft small" onclick="addObject('text')">＋ Text</button></div>
+ <div class="canvas-wrap"><svg id="designSvg" class="design-svg" viewBox="-375 -525 750 1050" xmlns="http://www.w3.org/2000/svg" aria-label="Blank transparent card design canvas"><defs><linearGradient id="prism"><stop offset="0%" stop-color="#f2a6d2"/><stop offset="25%" stop-color="#b8a4ed"/><stop offset="50%" stop-color="#91d6e4"/><stop offset="75%" stop-color="#a9dfb8"/><stop offset="100%" stop-color="#f2d47b"/></linearGradient></defs>${currentDesign().map(o=>svgObject(o)).join("")}</svg></div><p class="muted" style="text-align:center">Blank transparent canvas. The origin (0, 0) is the canvas center. Objects are positioned by their center point.</p></section>
+ <aside class="editor-panel editor-right"><div><h3 class="editor-heading">Object properties</h3><div id="properties"></div></div><div><hr><h3 class="editor-heading">Live preview</h3><div class="muted">${isBack?"Shared card back":"Card front"}</div><div class="card-preview" style="--rarity:${isBack?"#d9c6e7":rarityColors[card.rarity]||"#d9c6e7"};margin-top:9px"><div class="viewer-art">${artworkMarkup(currentDesign())}</div>${card?`<div class="card-meta"><b style="font-size:12px">${esc(title(card))}</b><div class="row"><span class="tag ${card.rarity}">${card.rarity}</span><span>#${card.id}</span></div></div>`:""}</div></div></aside></div>`;
+ drawEditorPanels();attachCanvasEvents();
+}
+function renderSvgObjects(c){return (c.design||[]).map(o=>svgObject(o)).join("")}
+function svgObject(o,interactive=true){
+ const cx=Number(o.x)||0,cy=Number(o.y)||0,w=Math.max(1,Number(o.w)||1),h=Math.max(1,Number(o.h)||1),left=cx-w/2,top=cy-h/2;
+ const strokeOn=o.outline!==false&&o.stroke&&o.stroke!=="none"&&Number(o.strokeWidth)>0;
+ const common=`class="obj" ${interactive?`data-id="${esc(o.id)}"`:""} transform="rotate(${Number(o.rotation)||0} ${cx} ${cy})" fill="${esc(o.fill||"none")}" opacity="${Math.max(0,Math.min(1,Number(o.opacity??100)/100))}" stroke="${strokeOn?esc(o.stroke):"none"}" stroke-width="${strokeOn?Number(o.strokeWidth):0}" stroke-linejoin="round"`;
+ let shape="";const r=Math.max(0,Number(o.radius)||0);
+ if(o.type==="rect"||o.type==="roundrect")shape=`<rect ${common} x="${left}" y="${top}" width="${w}" height="${h}" rx="${r}"/>`;
+ else if(o.type==="circle"||o.type==="ellipse")shape=`<ellipse ${common} cx="${cx}" cy="${cy}" rx="${w/2}" ry="${h/2}"/>`;
+ else if(o.type==="polygon"||o.type==="star")shape=`<path ${common} d="${roundedShapePath(o)}"/>`;
+ else if(o.type==="text")shape=`<text ${common} x="${left}" y="${top+h*.72}" font-size="${o.fontSize||48}" font-family="Trebuchet MS, sans-serif" font-weight="700">${esc(o.text||"Text")}</text>`;
+ const selection=interactive&&selectedObjectId===o.id?`<rect class="selected-outline" x="${left-5}" y="${top-5}" width="${w+10}" height="${h+10}" transform="rotate(${Number(o.rotation)||0} ${cx} ${cy})"/><rect data-handle="resize" data-id="${esc(o.id)}" class="resize-handle" x="${cx+w/2-8}" y="${cy+h/2-8}" width="16" height="16"/>`:"";
+ return `<g>${shape}${selection}</g>`;
+}
+function polygonSideCount(o){
+ const saved=Number(o.sides);
+ if(Number.isFinite(saved)&&saved>=3)return Math.max(3,Math.min(24,Math.round(saved)));
+ if(o.points&&o.points.length>=3)return Math.max(3,Math.min(24,o.points.length));
+ return 6;
+}
+function regularShapeVertices(o){
+ const cx=Number(o.x)||0,cy=Number(o.y)||0,w=Math.max(1,Number(o.w)||1),h=Math.max(1,Number(o.h)||1),pts=[];
+ if(o.type==="star"){
+  const count=Math.max(3,Math.min(24,Math.round(Number(o.starPoints)||5)));
+  const pointHeight=Math.max(10,Math.min(100,Number(o.pointHeight??100)))/100;
+  const dipDepth=Math.max(5,Math.min(90,Number(o.dipDepth??55)))/100;
+  const outer=pointHeight,inner=outer*(1-dipDepth);
+  for(let i=0;i<count*2;i++){
+   const a=(Math.PI*2*i/(count*2))-Math.PI/2;
+   const r=i%2===0?outer:inner;
+   pts.push({x:cx+Math.cos(a)*w/2*r,y:cy+Math.sin(a)*h/2*r});
+  }
+ }else{
+  const sides=polygonSideCount(o);
+  for(let i=0;i<sides;i++){
+   const a=(Math.PI*2*i/sides)-Math.PI/2;
+   pts.push({x:cx+Math.cos(a)*w/2,y:cy+Math.sin(a)*h/2});
+  }
+ }
+ return pts;
+}
+function roundedShapePath(o){
+ const pts=regularShapeVertices(o);
+ const rounding=Math.max(0,Math.min(45,Number(o.radius)||0));
+ if(!rounding)return "M"+pts.map(p=>`${p.x},${p.y}`).join(" L")+" Z";
+ const corners=pts.map((p,i)=>{
+  const prev=pts[(i+pts.length-1)%pts.length],next=pts[(i+1)%pts.length];
+  const len1=Math.hypot(prev.x-p.x,prev.y-p.y),len2=Math.hypot(next.x-p.x,next.y-p.y);
+  const d1=Math.min(len1*rounding/100,len1*.45),d2=Math.min(len2*rounding/100,len2*.45);
+  return {
+   entry:{x:p.x+(prev.x-p.x)*(d1/len1),y:p.y+(prev.y-p.y)*(d1/len1)},
+   exit:{x:p.x+(next.x-p.x)*(d2/len2),y:p.y+(next.y-p.y)*(d2/len2)},
+   vertex:p
+  };
+ });
+ let path=`M${corners[0].exit.x},${corners[0].exit.y}`;
+ for(let i=1;i<corners.length;i++){
+  const c=corners[i];
+  path+=` L${c.entry.x},${c.entry.y} Q${c.vertex.x},${c.vertex.y} ${c.exit.x},${c.exit.y}`;
+ }
+ const first=corners[0];
+ path+=` L${first.entry.x},${first.entry.y} Q${first.vertex.x},${first.vertex.y} ${first.exit.x},${first.exit.y} Z`;
+ return path;
+}
+function addObject(type){
+ const owner=currentDesignOwner();if(!owner)return;
+ const obj={id:"obj_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),type,x:0,y:0,w:type==="text"?450:180,h:type==="text"?90:180,fill:type==="text"?"#795b85":"#d8b9e8",stroke:"#ffffff",strokeWidth:4,outline:type!=="text",opacity:100,radius:0,rotation:0,name:type==="polygon"?"Polygon":type[0].toUpperCase()+type.slice(1)};
+ obj.centerOrigin=true;if(type==="polygon")obj.sides=6;if(type==="star"){obj.starPoints=5;obj.pointHeight=100;obj.dipDepth=55;}
+ if(type==="text"){obj.text="Your Text";obj.fontSize=52;obj.strokeWidth=0}
+ currentDesign().push(obj);selectedObjectId=obj.id;save();renderDesignEditor();
+}
+function drawEditorPanels(){
+ const design=currentDesign();
+ document.getElementById("layerList").innerHTML=[...design].reverse().map(o=>`<div class="layer ${o.id===selectedObjectId?"active":""}" onclick="selectObject('${o.id}')"><span>${esc(o.name||o.type)}</span><span>${o.type}</span></div>`).join("")||'<div class="muted">No objects yet. Your canvas is blank.</div>';
+ const o=design.find(x=>x.id===selectedObjectId),p=document.getElementById("properties");
+ if(!o){p.innerHTML='<p class="muted">Select an object on the canvas or add a new one.</p>';return}
+ p.innerHTML=`<div class="field"><label>OBJECT NAME</label><input value="${esc(o.name||"")}" onchange="prop('name',this.value)"></div>${o.type==="text"?`<div class="field"><label>TEXT</label><textarea onchange="prop('text',this.value)">${esc(o.text||"")}</textarea></div><div class="field"><label>FONT SIZE</label><input type="number" min="8" max="250" value="${o.fontSize||48}" onchange="prop('fontSize',this.value)"></div>`:""}
+ <div class="prop-row"><div class="field"><label>X (CENTER)</label><input type="number" value="${Math.round(o.x)}" onchange="prop('x',this.value)"></div><div class="field"><label>Y (CENTER)</label><input type="number" value="${Math.round(o.y)}" onchange="prop('y',this.value)"></div><div class="field"><label>WIDTH</label><input type="number" min="10" value="${Math.round(o.w)}" onchange="prop('w',this.value)"></div><div class="field"><label>HEIGHT</label><input type="number" min="10" value="${Math.round(o.h)}" onchange="prop('h',this.value)"></div></div>
+ ${o.type==="polygon"?`<div class="field"><label>NUMBER OF SIDES</label><input type="number" min="3" max="24" step="1" value="${polygonSideCount(o)}" onchange="prop('sides',Math.max(3,Math.min(24,Math.round(this.value))))"><small class="muted">3 = triangle · 4 = diamond/square · 6 = hexagon</small></div>`:""}
+ ${o.type==="star"?`<div class="field"><label>NUMBER OF STAR POINTS</label><input type="number" min="3" max="24" step="1" value="${Math.max(3,Math.min(24,Number(o.starPoints)||5))}" onchange="prop('starPoints',Math.max(3,Math.min(24,Math.round(this.value))))"></div>
+ <div class="field"><label>POINT HEIGHT · ${Math.round(Number(o.pointHeight??100))}%</label><input type="range" min="10" max="100" value="${o.pointHeight??100}" oninput="propLive('pointHeight',this.value)"></div>
+ <div class="field"><label>DIP DEPTH · ${Math.round(Number(o.dipDepth??55))}%</label><input type="range" min="5" max="90" value="${o.dipDepth??55}" oninput="propLive('dipDepth',this.value)"></div>
+ <small class="muted">Point height controls how far the tips extend. Dip depth controls how deeply the sides indent between points.</small>`:""}
+ <div class="field"><label>FILL COLOR</label><input type="color" value="${toHex(o.fill)}" onchange="prop('fill',this.value)"></div>
+ <div class="field"><label>OBJECT OPACITY · ${Math.round(Number(o.opacity??100))}%</label><input type="range" min="0" max="100" value="${o.opacity??100}" oninput="propLive('opacity',this.value)"></div>
+ <div class="field"><label><input type="checkbox" style="width:auto" ${o.outline!==false?"checked":""} onchange="prop('outline',this.checked)"> Enable outline</label></div>
+ <div class="field"><label>OUTLINE COLOR</label><input type="color" value="${toHex(o.stroke)}" onchange="prop('stroke',this.value)"></div>
+ <div class="prop-row"><div class="field"><label>OUTLINE WIDTH</label><input type="number" min="0" max="40" value="${o.strokeWidth||0}" onchange="prop('strokeWidth',this.value)"></div><div class="field"><label>ROTATION</label><input type="number" value="${o.rotation||0}" onchange="prop('rotation',this.value)"></div></div>
+ <div class="field"><label>CORNER ROUNDING · ${Math.round(Number(o.radius)||0)}%</label><input type="range" min="0" max="45" value="${Math.min(45,o.radius||0)}" oninput="propLive('radius',this.value)"></div>
+ <button class="btn soft small" style="width:100%" onclick="duplicateSelected()">Duplicate object</button>`;
+}
+function currentDesign(){const owner=currentDesignOwner();return state.designSide==="back"?(owner?.backDesign||[]):(owner?.design||[])}
+function currentDesignOwner(){return state.designSide==="back"?setById(state.activeSetId):designCard()}
+function prop(k,v){const o=currentDesign().find(x=>x.id===selectedObjectId);if(!o)return;o[k]=["x","y","w","h","rotation","fontSize","strokeWidth","radius","sides","starPoints","pointHeight","dipDepth"].includes(k)?Number(v):v;if(k==="w"||k==="h")o[k]=Math.max(10,o[k]);save();refreshEditor()}
+function propLive(k,v){
+ const o=currentDesign().find(x=>x.id===selectedObjectId);if(!o)return;
+ o[k]=Number(v);refreshSvgOnly();
+ const labels={opacity:"OBJECT OPACITY",radius:"CORNER ROUNDING",pointHeight:"POINT HEIGHT",dipDepth:"DIP DEPTH"};
+ const p=document.getElementById("properties");
+ if(p&&labels[k]){
+  const ranges=[...p.querySelectorAll('input[type="range"]')];
+  const index={opacity:0,pointHeight:0,dipDepth:1,radius:o.type==="star"?2:0}[k];
+  const input=ranges[index];
+  const label=input?.previousElementSibling;
+  if(label)label.textContent=`${labels[k]} · ${Math.round(Number(v))}${k==="radius"||k==="opacity"||k==="pointHeight"||k==="dipDepth"?"%":""}`;
+ }
+}
+function parsePoints(value){const pts=value.split(/\n|;/).map(line=>line.trim()).filter(Boolean).map(line=>line.split(/[ ,]+/).map(Number));if(pts.length<3||pts.some(p=>p.length!==2||!p.every(Number.isFinite)))return defaultPolygonPoints();return pts.map(([x,y])=>[Math.max(-2,Math.min(2,x)),Math.max(-2,Math.min(2,y))])}
+function refreshSvgOnly(){const svg=document.getElementById("designSvg");if(svg)svg.innerHTML=`<defs><linearGradient id="prism"><stop offset="0%" stop-color="#f2a6d2"/><stop offset="25%" stop-color="#b8a4ed"/><stop offset="50%" stop-color="#91d6e4"/><stop offset="75%" stop-color="#a9dfb8"/><stop offset="100%" stop-color="#f2d47b"/></linearGradient></defs>${currentDesign().map(o=>svgObject(o)).join("")}`}
+function refreshEditor(){refreshSvgOnly();drawEditorPanels();attachCanvasEvents()}
+function attachCanvasEvents(){
+ const svg=document.getElementById("designSvg");if(!svg)return;
+ svg.onpointerdown=e=>{const handle=e.target.closest("[data-handle]"),obj=e.target.closest("[data-id]");if(!obj)return;const id=obj.dataset.id,o=currentDesign().find(x=>x.id===id);if(!o)return;selectedObjectId=id;const pt=svgPoint(svg,e);dragState={id,mode:handle?"resize":"move",startX:pt.x,startY:pt.y,x:o.x,y:o.y,w:o.w,h:o.h};svg.setPointerCapture(e.pointerId);refreshEditor()};
+ svg.onpointermove=e=>{if(!dragState)return;const pt=svgPoint(svg,e),o=currentDesign().find(x=>x.id===dragState.id);if(!o)return;const dx=pt.x-dragState.startX,dy=pt.y-dragState.startY;if(dragState.mode==="move"){o.x=dragState.x+dx;o.y=dragState.y+dy}else{o.w=Math.max(15,dragState.w+dx*2);o.h=Math.max(15,dragState.h+dy*2)}refreshSvgOnly()};
+ svg.onpointerup=()=>{if(dragState){dragState=null;save();drawEditorPanels();attachCanvasEvents()}};svg.onpointercancel=()=>{dragState=null};
+}
+function svgPoint(svg,e){const r=svg.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*750-375,y:(e.clientY-r.top)/r.height*1050-525}}
+function selectObject(id){selectedObjectId=id;refreshEditor()}
+function deleteSelected(){const owner=currentDesignOwner(),d=currentDesign();owner[state.designSide==="back"?"backDesign":"design"]=d.filter(o=>o.id!==selectedObjectId);selectedObjectId=currentDesign().at(-1)?.id||null;save();refreshEditor()}
+function duplicateSelected(){const d=currentDesign(),o=d.find(x=>x.id===selectedObjectId);if(!o)return;const copy=structuredClone(o);copy.id="obj_"+Date.now()+"_"+Math.random().toString(36).slice(2,6);copy.x+=24;copy.y+=24;copy.name=(o.name||o.type)+" copy";d.push(copy);selectedObjectId=copy.id;save();refreshEditor()}
+function moveLayer(direction){const d=currentDesign(),i=d.findIndex(o=>o.id===selectedObjectId),j=i+(direction===-1?1:-1);if(i<0||j<0||j>=d.length)return;[d[i],d[j]]=[d[j],d[i]];save();refreshEditor()}
+function saveDesign(){save();const el=document.getElementById("saveStatus");if(el)el.textContent="✧ Design saved locally"}
+function switchDesignSide(){
+ saveDesign();
+ if(state.designSide==="front"){const c=designCard();state.activeSetId=c.setId;state.designSide="back";state.editingCardId="back";const set=setById(state.activeSetId);set.backDesign=set.backDesign||[];selectedObjectId=set.backDesign[0]?.id||null}
+ else{const set=setById(state.activeSetId),c=set?.cards[0];if(!c){alert("Add a card before switching to a card front.");return}state.designSide="front";state.editingCardId=c.id;selectedObjectId=c.design?.[0]?.id||null}
+ renderDesignEditor();
+}
+function exitDesign(){saveDesign();state.editingCardId=null;state.designSide="front";document.getElementById("mainTabs").classList.remove("hidden");renderManageSet()}
+
+
+/* Cardverse v18 additions: Exclusive, Radiants, titles, showcases, player list. */
+function radiantCount(a,id){return Number(a?.radiantInventory?.[String(id)]||0)}
+function normalCount(a,id){return Number(a?.inventory?.[String(id)]||0)}
+function accountCardValue(a){return cards().reduce((sum,c)=>sum+(normalCount(a,c.id)+radiantCount(a,c.id))*Math.max(0,Number(c.value)||0),0)}
+function grantCardToAccount(a,c,currency="stardust"){
+ a.inventory=a.inventory||{};a.radiantInventory=a.radiantInventory||{};a.ownedTitles=a.ownedTitles||[];
+ const radiant=Math.random()*100<Math.max(0,Math.min(100,Number(c.radiantValue)||0));
+ const key=String(c.id);if(radiant)a.radiantInventory[key]=(Number(a.radiantInventory[key])||0)+1;else a.inventory[key]=(Number(a.inventory[key])||0)+1;
+ const set=setById(c.setId);if(set?.titleReward){const complete=set.cards.every(sc=>normalCount(a,sc.id)+radiantCount(a,sc.id)>0);if(complete&&!a.ownedTitles.includes(set.titleReward)){a.ownedTitles.push(set.titleReward);a.titleRarities=a.titleRarities||{};a.titleRarities[set.titleReward]=set.titleRarity||"Basic";setTimeout(()=>alert(`Title unlocked: ${set.titleReward}!`),80)}}
+ return radiant;
+}
+function inventoryCard(c){const n=normalCount(activeAccount(),c.id),r=radiantCount(activeAccount(),c.id);return `<div class="cardbox inventory-card" onclick="openCard(${c.id})"><div class="inventory-art" style="--rarity:${rarityColors[c.rarity]||'#d9c6e7'}">${artworkMarkup(c.design)}</div><div class="row"><b style="font-size:13px">${esc(c.name)}</b><span class="quantity">×${n+r}</span></div><div class="row" style="margin-top:6px"><span class="tag ${c.rarity}">${c.rarity}</span><span class="muted">#${c.id}</span></div><div class="row"><small>Regular ×${n}</small><small class="tag" style="background:#fff1c9;color:#a77a19">☀ Radiant ×${r}</small></div></div>`}
+function renderPlay(){const a=activeAccount(),owned=cards().filter(c=>normalCount(a,c.id)+radiantCount(a,c.id)>0),all=cards(),unique=owned.length,total=all.length;document.getElementById("appView").innerHTML=`<div class="row wrap" style="margin-bottom:16px"><div><h2>Hello, ${esc(a.name)}! ♡</h2><p>Your collection is waiting for you.</p></div><div class="row wrap"><button class="btn soft small" onclick="openPlayerProfile(activeAccount().id)">My Showcase</button><button class="btn soft small" onclick="renderPlayerList()">Player List</button><button class="btn soft small" onclick="accountSettings()">Account settings</button><button class="btn soft small" onclick="switchAccount()">Switch account</button></div></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:18px"><div class="panel"><div class="muted">YOUR STARDUST</div><h2>✦ ${money().toLocaleString()}</h2><p>Spend Stardust on pack pulls.</p></div><div class="panel"><div class="muted">YOUR CARD COLLECTION</div><h2>${unique} / ${total}</h2><div class="progress"><span style="width:${total?unique/total*100:0}%"></span></div><p>${total?Math.round(unique/total*100):0}% of created cards discovered</p><div class="row wrap"><button class="btn small" onclick="renderCollectionIndex()">Open Collection Index ↗</button><button class="btn small" onclick="openPremiumShop('currency')">Premium Shop ✧</button></div></div></div><div class="row wrap" style="margin-bottom:12px"><div><h3>My Inventory</h3><p>Radiant and regular copies are stacked separately.</p></div><div class="row wrap"><button class="btn secondary" onclick="openMinigame()">Play Card Match ♡</button><button class="btn" onclick="renderShop()">Visit Shop ✧</button></div></div>${owned.length?`<div class="grid">${owned.map(inventoryCard).join("")}</div>`:`<div class="empty"><b>Your album is waiting!</b><p>Visit the shop to find your first card.</p><button class="btn" onclick="renderShop()">Go to Shop</button></div>`}`}
+function openCard(id){const c=cardById(id);if(!c)return;const set=setById(c.setId),a=activeAccount();let back=false;modal(`<div class="row"><h2>${esc(title(c))}</h2><button class="star-close" onclick="closeModal()">✦</button></div><div class="card-preview" style="--rarity:${rarityColors[c.rarity]||'#d9c6e7'}"><div class="viewer-art" id="viewerArt">${artworkMarkup(c.design)}</div><div class="card-meta"><div class="row"><span class="tag ${c.rarity}">${c.rarity}</span><span>#${c.id}</span></div></div></div><div class="notice">Regular copies: ×${normalCount(a,id)}<br>☀ Radiant copies: ×${radiantCount(a,id)}<br>Value per copy: ${Number(c.value)||0}</div><div class="card-controls"><button class="btn secondary" id="flipBtn">↻ Flip</button><button class="btn" id="infoBtn">ⓘ Info</button></div><div id="extraInfo" class="notice" style="margin-top:12px">${esc(c.description||"")}</div>`);document.getElementById("flipBtn").onclick=()=>{back=!back;document.getElementById("viewerArt").innerHTML=artworkMarkup(back?(set?.backDesign||[]):(c.design||[]))};document.getElementById("infoBtn").onclick=()=>document.getElementById("extraInfo").innerHTML=`<b>${esc(title(c))}</b><p>${esc(c.description||"")}</p><hr>Value: ${Number(c.value)||0}<hr>Story: ${esc(c.story||"")}`}
+function renderPlayerList(){document.getElementById("appView").innerHTML=`<div class="row wrap"><div><h2>Player List ♡</h2><p>Meet every collector in this Cardverse.</p></div><button class="btn soft" onclick="render()">← Back</button></div><div class="grid">${state.accounts.map(a=>`<div class="panel"><div class="row"><h3>${esc(a.name)}</h3><span class="tag">${esc(a.equippedTitle||"Collector")}</span></div><h3>Card Value: ✧ ${accountCardValue(a).toLocaleString()}</h3><p>${Object.values(a.inventory||{}).reduce((n,v)=>n+Number(v||0),0)+Object.values(a.radiantInventory||{}).reduce((n,v)=>n+Number(v||0),0)} cards owned</p><button class="btn" onclick="openPlayerProfile('${a.id}')">View Player Info</button></div>`).join("")}</div>`}
+function openPlayerProfile(id){const a=state.accounts.find(x=>x.id===id);if(!a)return;a.showcase=a.showcase||[];const chosen=a.showcase.map(cardById).filter(Boolean);modal(`<div class="row"><h2>${esc(a.name)}</h2><button class="star-close" onclick="closeModal()">✦</button></div><p><span class="tag ${a.titleRarities?.[a.equippedTitle]||"Basic"}">${esc(a.equippedTitle||"No title equipped")}</span></p><h3>Card Showcase · ${chosen.length}/6</h3><div class="grid">${chosen.map(c=>`<div class="cardbox"><div class="inventory-art" style="--rarity:${rarityColors[c.rarity]}">${artworkMarkup(c.design)}</div><b>${esc(title(c))}</b><span class="tag ${c.rarity}">${c.rarity}</span></div>`).join("")||"<p>No showcased cards yet.</p>"}</div><h3>Account Card Value: ✧ ${accountCardValue(a).toLocaleString()}</h3>${a.id===activeAccount()?.id?`<button class="btn" onclick="closeModal();editShowcase()">Edit Showcase & Title</button>`:""}`)}
+function editShowcase(){const a=activeAccount();if(!a)return;a.showcase=a.showcase||[];a.ownedTitles=a.ownedTitles||[];const owned=cards().filter(c=>normalCount(a,c.id)+radiantCount(a,c.id)>0);modal(`<div class="row"><h2>My Showcase & Title</h2><button class="star-close" onclick="closeModal()">✦</button></div><p>Select up to six cards to show on your player profile.</p><div class="grid">${owned.map(c=>`<label class="panel" style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="showcasePick" value="${c.id}" ${(a.showcase.map(String).includes(String(c.id)))?"checked":""} onchange="if(document.querySelectorAll('.showcasePick:checked').length>6){this.checked=false;alert('You can showcase up to 6 cards.')} ">${esc(title(c))} · ${c.rarity}</label>`).join("")}</div><div class="field"><label>EQUIP TITLE</label><select id="equippedTitle"><option value="">No title</option>${a.ownedTitles.map(t=>`<option ${a.equippedTitle===t?"selected":""}>${esc(t)}</option>`).join("")}</select></div><button class="btn" onclick="saveShowcase()">Save Showcase</button>`)}
+function saveShowcase(){const a=activeAccount();a.showcase=[...document.querySelectorAll('.showcasePick:checked')].map(x=>Number(x.value)).slice(0,6);a.equippedTitle=document.getElementById('equippedTitle').value;save();closeModal();openPlayerProfile(a.id)}
+function showAccountInfo(id){const a=state.accounts.find(x=>x.id===id);if(!a)return;let st=accountStats(a),normal=Object.values(a.inventory||{}).reduce((n,v)=>n+Number(v||0),0),radiant=Object.values(a.radiantInventory||{}).reduce((n,v)=>n+Number(v||0),0),unique=cards().filter(c=>normalCount(a,c.id)+radiantCount(a,c.id)>0).length;modal(`<div class="row"><h2>${esc(a.name)} · Account Info</h2><button class="star-close" onclick="closeModal()">✦</button></div><p><span class="tag">${spendTier(a)}</span></p><div class="info-list"><div class="info-item">Total pulls<h3>${st.totalPulls}</h3></div><div class="info-item">Cards unlocked<h3>${unique}</h3></div><div class="info-item">Total cards owned<h3>${normal+radiant}</h3></div><div class="info-item">Radiant cards<h3>${radiant}</h3></div><div class="info-item">Total Account Value<h3>✧ ${accountCardValue(a).toLocaleString()}</h3></div><div class="info-item">Stardust pulls<h3>${st.pullsStardust}</h3></div><div class="info-item">Fracture pulls<h3>${st.pullsFractures}</h3></div><div class="info-item">Cards from Stardust<h3>${st.cardsFromStardust||0}</h3></div><div class="info-item">Cards from Stellar Fractures<h3>${st.cardsFromFractures||0}</h3></div><div class="info-item">Dollars spent<h3>$${Number(st.dollarsSpent).toFixed(2)}</h3></div><div class="info-item">Card Match wins · 8 pairs<h3>${st.cardMatchWins8}</h3></div><div class="info-item">Card Match wins · 16 pairs<h3>${st.cardMatchWins16}</h3></div></div><p>Balances: $${Number(a.dollars||0).toFixed(2)} · ✧ ${Number(a.stellarFractures||0)} · ✦ ${Number(a.money||0)}</p>`)}
+/* Replace the card acquisition loop so every source uses the same independent Radiant roll. */
+const _buyPremiumSale=buyPremiumSale;
+buyPremiumSale=function(i){let x=state.premiumCardSales[i],a=activeAccount();if(!x||!a)return;let cost=Number(x.cost)||0;if(fractures()<cost){alert("Not enough Stellar Fractures.");return}let ids=(x.cardIds||[]).filter(id=>cardById(id));if(!ids.length)return;a.stellarFractures-=cost;ids.forEach(id=>grantCardToAccount(a,cardById(id),"fractures"));accountStats(a).cardsFromFractures+=ids.length;save();openPremiumShop("cards")};
+/* Hook the existing gacha acquisition by wrapping its reward function. */
+const _rollConfiguredReward=rollConfiguredReward;
+/* Premium bundle selection uses a compact popup with expandable set groups. */
+function renderPremiumSettings(){const offers=state.premiumOffers||[],sales=state.premiumCardSales||[];return `<div class="row wrap"><div><h3>Currency Offers</h3><p>Dollar prices use in-game Dollars, not real payments.</p></div><button class="btn" onclick="addPremiumOffer()">＋ Add Offer</button></div>${offers.map((o,i)=>`<div class="panel" style="margin:10px 0"><div class="formgrid"><div class="field"><label>DOLLAR PRICE</label><input type="number" min="0.01" step="0.01" value="${o.dollars}" onchange="updatePremiumOffer(${i},'dollars',this.value)"></div><div class="field"><label>STELLAR FRACTURES</label><input type="number" min="1" value="${o.amount}" onchange="updatePremiumOffer(${i},'amount',this.value)"></div></div><button class="btn danger small" onclick="removePremiumOffer(${i})">Remove</button></div>`).join("")}<hr><div class="row wrap"><div><h3>Premium Card Bundles</h3><p>Choose cards from multiple sets without filling this page with every card.</p></div><button class="btn" onclick="addPremiumCardSale()">＋ Add Bundle</button></div>${sales.map((x,i)=>`<div class="panel" style="margin:10px 0"><div class="field"><label>BUNDLE NAME</label><input value="${esc(x.name)}" onchange="updatePremiumSale(${i},'name',this.value)"></div><div class="field"><label>STELLAR FRACTURES COST</label><input type="number" min="1" value="${x.cost}" onchange="updatePremiumSale(${i},'cost',this.value)"></div><p>${(x.cardIds||[]).length} cards selected</p><button class="btn secondary" onclick="openBundleCardPicker(${i})">Select Cards (${(x.cardIds||[]).length})</button><button class="btn danger small" onclick="removePremiumSale(${i})">Remove bundle</button></div>`).join("")}<button class="btn" onclick="save();alert('Premium settings saved!')">Save Premium Shop Settings</button>`}
+function openBundleCardPicker(i){state.bundlePickerIndex=i;state.bundlePickerSet=null;renderBundleCardPicker()}
+function renderBundleCardPicker(){const i=state.bundlePickerIndex,x=state.premiumCardSales[i];if(!x)return;const selected=(x.cardIds||[]).map(Number);modal(`<div class="row"><h2>Select Bundle Cards</h2><button class="star-close" onclick="closeModal()">✦</button></div><p>Choose a card set, check the cards you want, then return to the set list to choose from another set.</p><div id="bundleSetList" class="grid">${state.sets.map(s=>`<button class="panel" onclick="showBundleSetCards('${s.id}')"><b>${esc(s.name)}</b><p>${s.cards.length} cards · ${s.cards.filter(c=>selected.includes(Number(c.id))).length} selected</p></button>`).join("")}</div><div id="bundleSetCards"></div><div class="row wrap" style="margin-top:12px"><button class="btn soft" onclick="renderBundleCardPicker()">← Card Sets</button><button class="btn" onclick="save();closeModal();renderCreate()">Done · ${selected.length} selected</button></div>`)}
+function showBundleSetCards(setId){const s=setById(setId),i=state.bundlePickerIndex,x=state.premiumCardSales[i];if(!s)return;const selected=(x.cardIds||[]).map(Number);document.getElementById('bundleSetList').style.display='none';document.getElementById('bundleSetCards').innerHTML=`<h3>${esc(s.name)}</h3><div class="grid">${s.cards.map(c=>`<label class="panel" style="display:flex;align-items:center;gap:8px"><input type="checkbox" ${selected.includes(Number(c.id))?'checked':''} onchange="togglePremiumSaleCard(${i},${c.id},this.checked);document.getElementById('bundleSelectedCount').textContent=(state.premiumCardSales[${i}].cardIds||[]).length"><span>${esc(title(c))} · ${c.rarity} · #${c.id}</span></label>`).join('')}</div><p id="bundleSelectedCount">${selected.length} selected</p><button class="btn soft" onclick="renderBundleCardPicker()">← Back to Card Sets</button>`}
+/* Gacha result processing: add a Radiant roll after the normal rarity/card roll. */
+const originalGrantCard=grantCardToAccount;
+const _oldRenderPackReveal=renderGachaReveal;
+/* Intercept acquisition by patching inventory increment in pullPack's source at load-time is avoided; see patched loop below. */
+
+/* Radiant rules update: fixed 10% chance; Radiant Value is the copy's value. */
+function hasRadiantValue(c){return !!c && c.radiantValue!==null && c.radiantValue!==undefined && String(c.radiantValue).trim()!=="" && Number.isFinite(Number(c.radiantValue)) && Number(c.radiantValue)>=0}
+function grantCardToAccount(a,c,currency="stardust"){
+ a.inventory=a.inventory||{};a.radiantInventory=a.radiantInventory||{};a.ownedTitles=a.ownedTitles||[];
+ const radiant=hasRadiantValue(c) && Math.random()<0.10;
+ const key=String(c.id);if(radiant)a.radiantInventory[key]=(Number(a.radiantInventory[key])||0)+1;else a.inventory[key]=(Number(a.inventory[key])||0)+1;
+ const set=setById(c.setId);if(set?.titleReward){const complete=set.cards.every(sc=>normalCount(a,sc.id)+radiantCount(a,sc.id)>0);if(complete&&!a.ownedTitles.includes(set.titleReward)){a.ownedTitles.push(set.titleReward);a.titleRarities=a.titleRarities||{};a.titleRarities[set.titleReward]=set.titleRarity||"Basic";setTimeout(()=>alert(`Title unlocked: ${set.titleReward}!`),80)}}
+ return radiant;
+}
+function accountCardValue(a){return cards().reduce((sum,c)=>sum+normalCount(a,c.id)*Math.max(0,Number(c.value)||0)+radiantCount(a,c.id)*(hasRadiantValue(c)?Math.max(0,Number(c.radiantValue)||0):0),0)}
+function inventoryCard(c,variant="normal"){
+ const a=activeAccount(),n=variant==="radiant"?radiantCount(a,c.id):normalCount(a,c.id),isR=variant==="radiant";
+ return `<div class="cardbox inventory-card" onclick="openCard(${c.id})"><div class="inventory-art" style="--rarity:${rarityColors[c.rarity]||'#d9c6e7'};${isR?'box-shadow:0 0 0 3px #f4c94d,0 0 18px #f4c94d66;':''}">${artworkMarkup(c.design)}</div><div class="row"><b style="font-size:13px">${esc(title(c))}</b><span class="quantity">×${n}</span></div><div class="row" style="margin-top:6px"><span class="tag ${c.rarity}">${c.rarity}</span><span class="muted">#${c.id}</span></div><div class="row"><span class="tag" style="${isR?'background:#fff1c9;color:#946b13':'background:#eee8f2;color:#705b78'}">${isR?'☀ Radiant':'Regular'}</span><small>Value: ${Number(isR?c.radiantValue:c.value||0).toLocaleString()}</small></div></div>`;
+}
+function renderPlay(){
+ const a=activeAccount(),all=cards(),ownedTiles=all.flatMap(c=>{const out=[];if(normalCount(a,c.id)>0)out.push({c,variant:"normal"});if(radiantCount(a,c.id)>0)out.push({c,variant:"radiant"});return out;}),unique=all.filter(c=>normalCount(a,c.id)+radiantCount(a,c.id)>0).length,total=all.length;
+ document.getElementById("appView").innerHTML=`<div class="row wrap" style="margin-bottom:16px"><div><h2>Hello, ${esc(a.name)}! ♡</h2><p>Your collection is waiting for you.</p></div><div class="row wrap"><button class="btn soft small" onclick="openPlayerProfile(activeAccount().id)">My Showcase</button><button class="btn soft small" onclick="renderPlayerList()">Player List</button><button class="btn soft small" onclick="accountSettings()">Account settings</button><button class="btn soft small" onclick="switchAccount()">Switch account</button></div></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:18px"><div class="panel"><div class="muted">YOUR STARDUST</div><h2>✦ ${money().toLocaleString()}</h2><p>Spend Stardust on pack pulls.</p></div><div class="panel"><div class="muted">YOUR CARD COLLECTION</div><h2>${unique} / ${total}</h2><div class="progress"><span style="width:${total?unique/total*100:0}%"></span></div><p>${total?Math.round(unique/total*100):0}% of created cards discovered</p><div class="row wrap"><button class="btn small" onclick="renderCollectionIndex()">Open Collection Index ↗</button><button class="btn small" onclick="openPremiumShop('currency')">Premium Shop ✧</button></div></div></div><div class="row wrap" style="margin-bottom:12px"><div><h3>My Inventory</h3><p>Regular and Radiant copies appear as separate cards.</p></div><div class="row wrap"><button class="btn secondary" onclick="openMinigame()">Play Card Match ♡</button><button class="btn" onclick="renderShop()">Visit Shop ✧</button></div></div>${ownedTiles.length?`<div class="grid">${ownedTiles.map(x=>inventoryCard(x.c,x.variant)).join("")}</div>`:`<div class="empty"><b>Your album is waiting!</b><p>Visit the shop to find your first card.</p><button class="btn" onclick="renderShop()">Go to Shop</button></div>`}`;
+}
+header();render();
+
+/* Cardverse v21: full card purchase reveals + quantity-based vertical showcase. */
+function showcaseEntries(a){
+ a.showcase=a.showcase||[];
+ // Migrate the previous [cardId,...] format into explicit regular-card entries.
+ a.showcase=a.showcase.map(x=>typeof x==='number'||typeof x==='string'?{id:Number(x),variant:'normal',count:1}:{id:Number(x.id),variant:x.variant==='radiant'?'radiant':'normal',count:Math.max(1,Number(x.count)||1)}).filter(x=>cardById(x.id));
+ return a.showcase;
+}
+function showcaseTotal(a){return showcaseEntries(a).reduce((n,x)=>n+x.count,0)}
+function showcaseCount(a,id,variant){return showcaseEntries(a).filter(x=>x.id===Number(id)&&x.variant===variant).reduce((n,x)=>n+x.count,0)}
+function showcaseCardMarkup(c,variant){
+ const radiant=variant==='radiant';
+ return `<div class="showcase-card" style="--rarity:${rarityColors[c.rarity]||'#d9c6e7'};${radiant?'box-shadow:0 0 0 2px #efc84a,0 5px 18px #e8bd4d55;':''}"><div class="showcase-card-art">${artworkMarkup(c.design||[])}</div><div class="showcase-card-meta"><b>${esc(title(c))}</b><span class="tag ${c.rarity}">${esc(c.rarity)}</span><span class="tag" style="${radiant?'background:#fff1c9;color:#946b13':'background:#eee8f2;color:#705b78'}">${radiant?'☀ Radiant':'Regular'}</span></div></div>`;
+}
+function openPlayerProfile(id){
+ const a=state.accounts.find(x=>x.id===id);if(!a)return;const entries=showcaseEntries(a),items=entries.flatMap(x=>Array.from({length:x.count},()=>({c:cardById(x.id),variant:x.variant}))).filter(x=>x.c);
+ modal(`<div class="row"><h2>${esc(a.name)}</h2><button class="star-close" onclick="closeModal()">✦</button></div><p><span class="tag ${a.titleRarities?.[a.equippedTitle]||'Basic'}">${esc(a.equippedTitle||'No title equipped')}</span></p><div class="row" style="justify-content:space-between"><h3>Card Showcase</h3><span class="muted">${items.length}/6</span></div><div class="showcase-grid">${items.map(x=>showcaseCardMarkup(x.c,x.variant)).join('')||'<p class="muted">No showcased cards yet.</p>'}</div><h3>Account Card Value: ✧ ${accountCardValue(a).toLocaleString()}</h3>${a.id===activeAccount()?.id?`<button class="btn" onclick="closeModal();editShowcase()">Edit Showcase & Title</button>`:''}`);
+}
+function editShowcase(){
+ const a=activeAccount();if(!a)return;const entries=showcaseEntries(a);
+ modal(`<div class="row"><h2>My Showcase & Title</h2><button class="star-close" onclick="closeModal()">✦</button></div><p>Choose the card copies you want to display. You can showcase duplicates, up to six cards total.</p><div class="showcase-picker-list">${cards().filter(c=>normalCount(a,c.id)+radiantCount(a,c.id)>0).map(c=>{
+ const n=normalCount(a,c.id),r=radiantCount(a,c.id),sn=showcaseCount(a,c.id,'normal'),sr=showcaseCount(a,c.id,'radiant');
+ return `<section class="panel showcase-pick-row"><div class="row"><b>${esc(title(c))}</b><span class="tag ${c.rarity}">${esc(c.rarity)}</span></div><div class="showcase-pick-variant"><span>Regular · Owned ${n}</span><div class="row"><input aria-label="Regular showcase quantity" type="range" min="0" max="${Math.min(n,6)}" value="${sn}" data-card="${c.id}" data-variant="normal" oninput="updateShowcaseDraft(this)"><b id="showcaseQty-${c.id}-normal">${sn}</b></div></div>${r>0?`<div class="showcase-pick-variant"><span>☀ Radiant · Owned ${r}</span><div class="row"><input aria-label="Radiant showcase quantity" type="range" min="0" max="${Math.min(r,6)}" value="${sr}" data-card="${c.id}" data-variant="radiant" oninput="updateShowcaseDraft(this)"><b id="showcaseQty-${c.id}-radiant">${sr}</b></div></div>`:''}</section>`}).join('')||'<p class="muted">You need to own cards before you can showcase them.</p>'}</div><div class="panel" style="margin:12px 0"><b>Selected: <span id="showcaseTotal">${showcaseTotal(a)}</span>/6</b><p class="muted">Increasing one quantity may require reducing another if you reach the six-card limit.</p></div><div class="field"><label>EQUIP TITLE</label><select id="equippedTitle"><option value="">No title</option>${(a.ownedTitles||[]).map(t=>`<option value="${esc(t)}" ${a.equippedTitle===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div><button class="btn" style="width:100%" onclick="saveShowcase()">Save Showcase</button>`);
+ window._showcaseDraft=JSON.parse(JSON.stringify(entries));
+}
+function updateShowcaseDraft(input){
+ const id=Number(input.dataset.card),variant=input.dataset.variant,count=Number(input.value),a=activeAccount();let draft=window._showcaseDraft||[];
+ draft=draft.filter(x=>!(x.id===id&&x.variant===variant));if(count>0)draft.push({id,variant,count});
+ let total=draft.reduce((n,x)=>n+x.count,0);
+ if(total>6){input.value=Math.max(0,count-(total-6));return updateShowcaseDraft(input)}
+ window._showcaseDraft=draft;const label=document.getElementById(`showcaseQty-${id}-${variant}`);if(label)label.textContent=input.value;
+ const totalEl=document.getElementById('showcaseTotal');if(totalEl)totalEl.textContent=total;
+}
+function saveShowcase(){const a=activeAccount();if(!a)return;a.showcase=(window._showcaseDraft||[]).map(x=>({...x}));a.equippedTitle=document.getElementById('equippedTitle')?.value||'';save();closeModal();openPlayerProfile(a.id)}
+/* A direct card purchase should feel like a card reveal, unlike a pack pull. */
+function showPurchasedCards(items,heading='Card acquired!'){
+ const valid=items.filter(x=>x&&x.card);if(!valid.length)return;
+ const content=valid.map(x=>{const c=x.card,r=x.radiant;return `<div class="purchase-reveal-card"><div class="purchase-card-art" style="--rarity:${rarityColors[c.rarity]||'#d9c6e7'};${r?'box-shadow:0 0 0 3px #efc84a,0 0 20px #efc84a66;':''}">${artworkMarkup(c.design||[])}</div><h3>${esc(title(c))}</h3><div class="row" style="justify-content:center"><span class="tag ${c.rarity}">${esc(c.rarity)}</span><span class="tag" style="${r?'background:#fff1c9;color:#946b13':'background:#eee8f2;color:#705b78'}">${r?'☀ Radiant':'Regular'}</span></div><p>${esc(c.description||'')}</p><p class="muted">#${c.id} · Value: ${Number(r?c.radiantValue:c.value||0).toLocaleString()}</p></div>`}).join('<hr>');
+ modal(`<div class="row"><h2>${esc(heading)}</h2><button class="star-close" onclick="closeModal()">✦</button></div><p>Your new card${valid.length===1?' is':'s are'} ready for your collection!</p>${content}<button class="btn" style="width:100%;margin-top:12px" onclick="closeModal();render()">Add to Collection</button>`);
+}
+const _buyFragmentCard_v21=buyFragmentCard;
+buyFragmentCard=function(packId,cardId){
+ const a=activeAccount(),c=cardById(cardId);if(!a||!c)return;const beforeN=normalCount(a,cardId),beforeR=radiantCount(a,cardId);
+ _buyFragmentCard_v21(packId,cardId);
+ const afterN=normalCount(a,cardId),afterR=radiantCount(a,cardId);
+ if(afterN+afterR>beforeN+beforeR)showPurchasedCards([{card:c,radiant:afterR>beforeR}],'Card purchased!');
+};
+const _buyPremiumSale_v21=buyPremiumSale;
+buyPremiumSale=function(i){
+ const sale=state.premiumCardSales[i],a=activeAccount();if(!sale||!a)return;
+ const before={};(sale.cardIds||[]).forEach(id=>before[id]={n:normalCount(a,id),r:radiantCount(a,id)});
+ _buyPremiumSale_v21(i);
+ const gained=[];(sale.cardIds||[]).forEach(id=>{const c=cardById(id),b=before[id]||{n:0,r:0};if(!c)return;const rn=radiantCount(a,id)-b.r,nn=normalCount(a,id)-b.n;for(let k=0;k<rn;k++)gained.push({card:c,radiant:true});for(let k=0;k<nn;k++)gained.push({card:c,radiant:false})});
+ if(gained.length)showPurchasedCards(gained,'Premium cards acquired!');
+};
+const showcaseStyles=document.createElement('style');showcaseStyles.textContent=`
+.showcase-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;align-items:start;margin:12px 0 18px}
+.showcase-card{width:100%;aspect-ratio:2.5/3.5;min-width:0;border:2px solid var(--rarity);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column;box-shadow:0 3px 12px #00000012}
+.showcase-card-art{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f6f1f8}
+.showcase-card-art svg,.showcase-card-art img{max-width:100%;max-height:100%;object-fit:contain}
+.showcase-card-meta{padding:7px;display:flex;flex-direction:column;gap:4px;font-size:11px;overflow:hidden}
+.showcase-card-meta b{font-size:11px;line-height:1.2;overflow-wrap:anywhere}
+.showcase-pick-row{margin:8px 0}.showcase-pick-variant{margin-top:9px;font-size:13px}.showcase-pick-variant .row{gap:12px}.showcase-pick-variant input[type=range]{flex:1;min-width:0}
+.showcase-picker-list{max-height:48vh;overflow:auto;padding-right:3px}
+.purchase-reveal-card{text-align:center;padding:10px 0}.purchase-card-art{width:min(210px,70%);aspect-ratio:2.5/3.5;margin:10px auto;border:3px solid var(--rarity);border-radius:14px;overflow:hidden;background:#f6f1f8;display:flex;align-items:center;justify-content:center}.purchase-card-art svg,.purchase-card-art img{max-width:100%;max-height:100%;object-fit:contain}
+@media(max-width:520px){.showcase-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.showcase-card-meta{padding:5px;font-size:10px}.showcase-card-meta b{font-size:10px}}
+`;
+document.head.appendChild(showcaseStyles);
+
+
+
+/* Cardverse v22: local-account escrow trading hub. */
+state.trades=Array.isArray(state.trades)?state.trades:[];
+state.tradeHistory=Array.isArray(state.tradeHistory)?state.tradeHistory:[];
+state.tradeValueComparison=state.tradeValueComparison!==false;
+function tradeQty(a,id,variant){return variant==='radiant'?radiantCount(a,id):normalCount(a,id)}
+function tradeValue(a,items){return (items||[]).reduce((sum,x)=>{const c=cardById(x.id);if(!c)return sum;return sum+(Number(x.count)||0)*(x.variant==='radiant'?(Number(c.radiantValue)||0):(Number(c.value)||0))},0)}
+function tradeLocked(a,id,variant){return state.trades.filter(t=>t.status==='pending'&&t.from===a.id).reduce((n,t)=>n+(t.giveCards||[]).filter(x=>Number(x.id)===Number(id)&&x.variant===variant).reduce((m,x)=>m+Number(x.count||0),0),0)}
+function tradeAvailable(a,id,variant){return tradeQty(a,id,variant)}
+function tradeCurrencyLocked(a){return 0}
+function tradeScreen(){const a=activeAccount();if(!a)return;const incoming=state.trades.filter(t=>t.status==='pending'&&t.to===a.id),outgoing=state.trades.filter(t=>t.status==='pending'&&t.from===a.id);document.getElementById('appView').innerHTML=`<div class="row wrap"><div><h2>Trading Hub ⇄</h2><p>Trade cards and Stellar Fractures between your local accounts.</p></div><button class="btn soft" onclick="render()">← Back</button></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))"><div class="panel"><h3>Incoming Requests</h3><h2>${incoming.length}</h2></div><div class="panel"><h3>Outgoing Offers</h3><h2>${outgoing.length}</h2></div><div class="panel"><h3>Trade History</h3><h2>${state.tradeHistory.length}</h2></div></div><div class="panel" style="margin:14px 0"><div class="row wrap"><div><h3>Trade settings</h3><p>Value comparison is informational only. Unequal trades are always allowed.</p></div><label class="row" style="gap:8px"><input type="checkbox" style="width:auto" ${state.tradeValueComparison?'checked':''} onchange="state.tradeValueComparison=this.checked;save();tradeScreen()"> Show trade value difference</label></div></div><div class="row wrap"><h3>Send a Trade Invitation</h3></div><div class="grid">${state.accounts.filter(x=>x.id!==a.id).map(x=>`<div class="panel"><div class="row"><h3>${esc(x.name)}</h3><span class="tag">${esc(x.equippedTitle||'Collector')}</span></div><p>${(Object.values(x.inventory||{}).reduce((n,v)=>n+Number(v||0),0)+Object.values(x.radiantInventory||{}).reduce((n,v)=>n+Number(v||0),0))} cards · ✧ ${Number(x.stellarFractures||0)} fractures</p><button class="btn" onclick="openTradeComposer('${x.id}')">Propose Trade</button></div>`).join('')||'<p class="muted">Create another account to start trading.</p>'}</div><h3 style="margin-top:22px">Incoming Trade Requests</h3>${incoming.map(tradeRequestMarkup).join('')||'<p class="muted">No incoming requests.</p>'}<h3 style="margin-top:22px">Your Pending Offers</h3>${outgoing.map(tradeRequestMarkup).join('')||'<p class="muted">No outgoing offers.</p>'}<h3 style="margin-top:22px">Recent Trade History</h3>${state.tradeHistory.slice().reverse().slice(0,20).map(t=>`<div class="panel" style="margin:8px 0"><b>${esc(t.fromName)} ⇄ ${esc(t.toName)}</b><p class="muted">${esc(t.status)} · ${new Date(t.date).toLocaleString()}</p></div>`).join('')||'<p class="muted">Completed and rejected trades will appear here.</p>'}`}
+function tradeRequestMarkup(t){const incoming=t.to===activeAccount()?.id;return `<div class="panel" style="margin:9px 0"><div class="row wrap"><b>${incoming?'From':'To'}: ${esc(incoming?t.fromName:t.toName)}</b><span class="tag">Pending</span></div><div class="trade-sides"><div><b>${incoming?'They give':'You give'}</b><p>${tradeItemsText(t.giveCards)}<br>✧ ${Number(t.giveFractures||0)} Stellar Fractures</p></div><div><b>${incoming?'They want':'They give'}</b><p>${tradeItemsText(t.wantCards)}<br>✧ ${Number(t.wantFractures||0)} Stellar Fractures</p></div></div>${incoming?`<button class="btn" onclick="acceptTrade('${t.id}')">Review & Accept</button> <button class="btn danger" onclick="rejectTrade('${t.id}')">Reject</button>`:`<button class="btn danger" onclick="cancelTrade('${t.id}')">Cancel Offer</button>`}</div>`}
+function tradeItemsText(items){return (items||[]).map(x=>`${esc(cardById(x.id)?.name||'Unknown card')} · ${x.variant==='radiant'?'Radiant':'Regular'} ×${x.count}`).join('<br>')||'No cards'}
+function openTradeComposer(targetId){const from=activeAccount(),to=state.accounts.find(a=>a.id===targetId);if(!from||!to)return;window._tradeDraft={targetId,giveCards:[],wantCards:[],giveFractures:0,wantFractures:0};tradeComposerModal()}
+function tradeComposerModal(){const d=window._tradeDraft,from=activeAccount(),to=state.accounts.find(a=>a.id===d.targetId);if(!to)return;const cardRows=(a,side)=>cards().map(c=>{const variants=[['normal','Regular'],['radiant','Radiant']];return variants.map(([v,label])=>{const owned=side==='give'?tradeAvailable(a,c.id,v):tradeQty(a,c.id,v);if(!owned)return '';const current=(side==='give'?d.giveCards:d.wantCards).find(x=>x.id===Number(c.id)&&x.variant===v)?.count||0;return `<label class="trade-card-row"><span>${esc(c.name)} <small>${label} · Owned ${owned}</small></span><input type="number" min="0" max="${owned}" value="${current}" data-side="${side}" data-id="${c.id}" data-variant="${v}" class="trade-count"></label>`}).join('')}).join('');modal(`<div class="row"><h2>Propose Trade</h2><button class="star-close" onclick="closeModal()">✦</button></div><p>Trading with <b>${esc(to.name)}</b>. Choose what you offer and what you want in return.</p><div class="trade-sides"><section><h3>You Give</h3><div class="trade-card-list">${cardRows(from,'give')||'<p class="muted">No available cards.</p>'}</div><div class="field"><label>STELLAR FRACTURES TO GIVE</label><input id="giveFractures" type="number" min="0" max="${Math.max(0,fractures()-tradeCurrencyLocked(from))}" value="${d.giveFractures}" /></div></section><section><h3>You Want</h3><div class="trade-card-list">${cardRows(to,'want')||'<p class="muted">This account has no cards.</p>'}</div><div class="field"><label>STELLAR FRACTURES YOU WANT</label><input id="wantFractures" type="number" min="0" max="${Number(to.stellarFractures||0)}" value="${d.wantFractures}" /></div></section></div>${state.tradeValueComparison?`<div class="notice" id="tradeValuePreview">Your offer value: ✧ ${tradeValue(from,d.giveCards).toLocaleString()} + fractures<br>Their requested value: ✧ ${tradeValue(to,d.wantCards).toLocaleString()} + fractures<br><small>Values are estimates for cards; Stellar Fractures are shown separately. Unequal offers are allowed.</small></div>`:''}<button class="btn" style="width:100%;margin-top:12px" onclick="sendTradeOffer()">Send Trade Invitation</button>`);document.querySelectorAll('.trade-count').forEach(el=>el.addEventListener('change',()=>{const side=el.dataset.side,arr=side==='give'?d.giveCards:d.wantCards,id=Number(el.dataset.id),variant=el.dataset.variant,n=Math.max(0,Math.floor(Number(el.value)||0)),idx=arr.findIndex(x=>x.id===id&&x.variant===variant);if(idx>=0)arr.splice(idx,1);if(n)arr.push({id,variant,count:n})}));document.getElementById('giveFractures').onchange=e=>d.giveFractures=Math.max(0,Math.floor(Number(e.target.value)||0));document.getElementById('wantFractures').onchange=e=>d.wantFractures=Math.max(0,Math.floor(Number(e.target.value)||0))}
+function sendTradeOffer(){const d=window._tradeDraft,from=activeAccount(),to=state.accounts.find(a=>a.id===d?.targetId);if(!from||!to)return;d.giveCards=d.giveCards.filter(x=>x.count>0);d.wantCards=d.wantCards.filter(x=>x.count>0);if(!d.giveCards.length&&!d.wantCards.length&&!d.giveFractures&&!d.wantFractures){alert('Add something to the trade first.');return}for(const x of d.giveCards)if(tradeAvailable(from,x.id,x.variant)<x.count){alert('You no longer have enough of one of the cards offered.');return}for(const x of d.wantCards)if(tradeQty(to,x.id,x.variant)<x.count){alert('The other account does not own enough of a requested card.');return}if(d.giveFractures>fractures()-tradeCurrencyLocked(from)||d.wantFractures>Number(to.stellarFractures||0)){alert('Not enough Stellar Fractures for this offer.');return}const t={id:'trade_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),from:from.id,to:to.id,fromName:from.name,toName:to.name,giveCards:structuredClone(d.giveCards),wantCards:structuredClone(d.wantCards),giveFractures:d.giveFractures,wantFractures:d.wantFractures,status:'pending',date:Date.now()};for(const x of t.giveCards){const key=String(x.id),bag=x.variant==='radiant'?from.radiantInventory:from.inventory;bag[key]-=x.count;if(bag[key]<=0)delete bag[key]}from.stellarFractures=Number(from.stellarFractures||0)-t.giveFractures;state.trades.push(t);save();closeModal();tradeScreen();alert('Trade invitation sent! Your offered cards and Stellar Fractures are held in trade escrow until the trade is accepted, rejected, or cancelled.')}
+function transferTradeCards(from,to,items){for(const x of items||[]){const key=String(x.id),src=x.variant==='radiant'?(from.radiantInventory=from.radiantInventory||{},from.radiantInventory):(from.inventory=from.inventory||{},from.inventory);if(Number(src[key]||0)<x.count)return false}for(const x of items||[]){const key=String(x.id),src=x.variant==='radiant'?from.radiantInventory:from.inventory,dst=x.variant==='radiant'?(to.radiantInventory=to.radiantInventory||{},to.radiantInventory):(to.inventory=to.inventory||{},to.inventory);src[key]-=x.count;if(src[key]<=0)delete src[key];dst[key]=(Number(dst[key])||0)+x.count}return true}
+function acceptTrade(id){const t=state.trades.find(x=>x.id===id&&x.status==='pending'),receiver=activeAccount();if(!t||!receiver||t.to!==receiver.id)return;const sender=state.accounts.find(a=>a.id===t.from);if(!sender)return;if(Number(receiver.stellarFractures||0)<t.wantFractures||t.wantCards.some(x=>tradeQty(receiver,x.id,x.variant)<x.count)){alert('You no longer own everything requested. Reject this offer; the sender can propose an updated trade.');return}if(Number(sender.stellarFractures||0)<0){alert('Sender balance invalid.');return}if(!confirm(`Accept ${t.fromName}'s trade invitation? This exchange cannot be undone.`))return;if(!transferTradeCards(receiver,sender,t.wantCards)){alert('Trade could not be completed because an item is unavailable.');return}for(const x of t.giveCards){const key=String(x.id),dst=x.variant==='radiant'?(receiver.radiantInventory=receiver.radiantInventory||{},receiver.radiantInventory):(receiver.inventory=receiver.inventory||{},receiver.inventory);dst[key]=(Number(dst[key])||0)+Number(x.count)}receiver.stellarFractures=Number(receiver.stellarFractures||0)-t.wantFractures+Number(t.giveFractures||0);sender.stellarFractures=Number(sender.stellarFractures||0)+Number(t.wantFractures||0);t.status='completed';t.completedAt=Date.now();state.tradeHistory.push({...t,status:'Completed',date:Date.now()});save();tradeScreen();alert('Trade completed! Cards and Stellar Fractures have been exchanged.')}
+function releaseTradeEscrow(t,refund=true){if(!refund)return;const a=state.accounts.find(x=>x.id===t.from);if(!a)return;for(const x of t.giveCards||[]){const key=String(x.id),dst=x.variant==='radiant'?(a.radiantInventory=a.radiantInventory||{},a.radiantInventory):(a.inventory=a.inventory||{},a.inventory);dst[key]=(Number(dst[key])||0)+Number(x.count||0)}a.stellarFractures=Number(a.stellarFractures||0)+Number(t.giveFractures||0)}
+function rejectTrade(id){const t=state.trades.find(x=>x.id===id&&x.status==='pending');if(!t||t.to!==activeAccount()?.id)return;releaseTradeEscrow(t);t.status='rejected';state.tradeHistory.push({...t,status:'Rejected',date:Date.now()});save();tradeScreen()}
+function cancelTrade(id){const t=state.trades.find(x=>x.id===id&&x.status==='pending');if(!t||t.from!==activeAccount()?.id)return;releaseTradeEscrow(t);t.status='cancelled';state.tradeHistory.push({...t,status:'Cancelled',date:Date.now()});save();tradeScreen()}
+function renderTradingHub(){tradeScreen()}
+const _renderPlayTrading=renderPlay;renderPlay=function(){_renderPlayTrading();const target=document.querySelector('#appView .row.wrap');if(target&&!target.querySelector('[data-trading-hub]')){const b=document.createElement('button');b.className='btn soft small';b.textContent='⇄ Trading Hub';b.dataset.tradingHub='1';b.onclick=tradeScreen;target.appendChild(b)}};
+const tradeStyle=document.createElement('style');tradeStyle.textContent=`.trade-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.trade-card-list{max-height:32vh;overflow:auto;border:1px solid var(--line,#ddd);border-radius:12px;padding:8px}.trade-card-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 3px;border-bottom:1px solid #8882;font-size:13px}.trade-card-row small{display:block;color:var(--muted,#888)}.trade-card-row input{width:70px;flex-shrink:0}.trade-sides section{min-width:0}@media(max-width:620px){.trade-sides{grid-template-columns:1fr}.trade-card-list{max-height:25vh}}`;document.head.appendChild(tradeStyle);
+
+
+/* Cardverse v23: live card value updates + collection index value-change indicators. */
+function cardValuePercent(oldValue,newValue){
+ const oldN=Number(oldValue),newN=Number(newValue);
+ if(!Number.isFinite(oldN)||!Number.isFinite(newN)||oldN===newN)return null;
+ if(oldN===0)return newN>0?'NEW':'—';
+ const pct=((newN-oldN)/Math.abs(oldN))*100;
+ return `${pct>0?'+':''}${Number(pct.toFixed(2))}%`;
+}
+function saveCard(editId){
+ const existing=editId?cardById(Number(editId)):null;
+ const oldValue=existing?.value??null;
+ const oldRadiant=existing?.radiantValue??null;
+ const nextValue=Number(document.getElementById("cardValue")?.value)||0;
+ const radiantInput=document.getElementById("cardRadiantValue")?.value.trim();
+ const nextRadiant=radiantInput===""||radiantInput==null?null:Math.max(0,Number(radiantInput)||0);
+ saveCardOriginal(editId);
+ if(editId){
+  const updated=cardById(Number(editId));
+  if(updated){
+   if(oldValue!==null && Number(oldValue)!==Number(nextValue)){
+    updated.valueChangePct=cardValuePercent(oldValue,nextValue);
+    updated.previousValue=Number(oldValue);
+   }
+   if(oldRadiant!==null && nextRadiant!==null && Number(oldRadiant)!==Number(nextRadiant)){
+    updated.radiantValueChangePct=cardValuePercent(oldRadiant,nextRadiant);
+    updated.previousRadiantValue=Number(oldRadiant);
+   } else if(oldRadiant!==null && nextRadiant===null){
+    updated.radiantValueChangePct=cardValuePercent(oldRadiant,0);
+    updated.previousRadiantValue=Number(oldRadiant);
+   } else if(oldRadiant===null && nextRadiant!==null){
+    updated.radiantValueChangePct="NEW";
+    updated.previousRadiantValue=null;
+   }
+   save();
+  }
+ }
+}
+function renderCollectionIndex(){
+ const a=activeAccount();
+ const normal=a?.inventory||{};
+ const radiant=a?.radiantInventory||{};
+ const all=cards();
+ const ownedIds=new Set(all.filter(c=>Number(normal[String(c.id)]||0)>0||Number(radiant[String(c.id)]||0)>0).map(c=>String(c.id)));
+ const sort=state.collectionSort||"id";
+ const rarityOrder=["Basic","Rare","Epic","Stellar","Mystical","Exclusive"];
+ const changeBadge=(v,label)=>{
+  if(v===null||v===undefined||v==="")return "";
+  const positive=String(v).startsWith("+")||v==="NEW";
+  const negative=String(v).startsWith("-");
+  const color=positive?"#16834a":negative?"#c43d3d":"#777";
+  return `<span class="tag" style="background:${positive?"#e6f7ed":negative?"#fdeaea":"#eeeeee"};color:${color};font-size:10px">${label} ${esc(String(v))}</span>`;
+ };
+ const tile=c=>{
+  const unlocked=ownedIds.has(String(c.id)),rarity=rarityColors[c.rarity]||"#d9c6e7";
+  const n=Number(normal[String(c.id)]||0),r=Number(radiant[String(c.id)]||0);
+  return `<div class="index-card ${unlocked?"unlocked":"locked"}" ${unlocked?`onclick="openCard(${c.id})"`:""}>
+   <div class="index-art" style="--rarity:${rarity}">${unlocked?artworkMarkup(c.design||[]):`<span>?</span>`}</div>
+   <div class="row" style="margin-top:8px"><b>${unlocked?esc(title(c)):"Unknown Card"}</b><span class="muted">#${c.id}</span></div>
+   <div class="row" style="margin-top:5px"><span class="tag ${c.rarity}">${c.rarity}</span>${unlocked?`<span class="quantity">×${n+r}</span>`:`<small class="muted">Not discovered</small>`}</div>
+   ${unlocked?`<div class="row wrap" style="gap:4px;margin-top:6px">${changeBadge(c.valueChangePct,"Value")}${r>0?changeBadge(c.radiantValueChangePct,"Radiant"):''}</div>`:''}
+   <small class="muted" style="display:block;margin-top:5px">${esc(c.setName)}</small></div>`;
+ };
+ let content="";
+ if(sort==="rarity")content=rarityOrder.map(r=>{const g=all.filter(c=>c.rarity===r).sort((a,b)=>a.id-b.id);return g.length?`<section class="index-group"><h3>${r} <small class="muted">(${g.filter(c=>ownedIds.has(String(c.id))).length}/${g.length} discovered)</small></h3><div class="grid">${g.map(tile).join("")}</div></section>`:""}).join("");
+ else if(sort==="set")content=state.sets.map(s=>{const g=all.filter(c=>c.setId===s.id).sort((a,b)=>a.id-b.id);return g.length?`<section class="index-group"><h3>${esc(s.name)} <small class="muted">(${g.filter(c=>ownedIds.has(String(c.id))).length}/${g.length} discovered)</small></h3><div class="grid">${g.map(tile).join("")}</div></section>`:""}).join("");
+ else content=`<div class="grid">${[...all].sort((a,b)=>a.id-b.id).map(tile).join("")}</div>`;
+ document.getElementById("appView").innerHTML=`<div class="row wrap" style="margin-bottom:14px"><div><h2>Card Collection Index ✧</h2><p>Every card in Cardverse, including the ones you haven't discovered yet.</p></div><button class="btn soft" onclick="render()">← Back to Collection</button></div>
+ <div class="panel" style="margin-bottom:14px"><div class="row wrap"><div><b>${ownedIds.size} / ${all.length} discovered</b><p class="muted">Value change badges compare the current card value with its value before the most recent edit.</p></div><div class="sort-buttons"><button class="btn small ${sort==="id"?"":"soft"}" onclick="setCollectionSort('id')">By ID</button><button class="btn small ${sort==="rarity"?"":"soft"}" onclick="setCollectionSort('rarity')">By Rarity</button><button class="btn small ${sort==="set"?"":"soft"}" onclick="setCollectionSort('set')">By Card Set</button></div></div></div>${content||`<div class="empty">No cards have been created yet.</div>`}`;
+}
+
+
+/* Cardverse v24: inventory-picker trade UI and automatic stale-offer cancellation. */
+function tradePickerMarkup(a,side){
+ const d=window._tradeDraft,arr=side==='give'?d.giveCards:d.wantCards;
+ const availableCards=cards().filter(c=>tradeQty(a,c.id,'normal')>0||tradeQty(a,c.id,'radiant')>0);
+ if(!availableCards.length)return `<div class="empty">This account has no cards available.</div>`;
+ return `<div class="trade-picker-grid">${availableCards.map(c=>{
+  const variants=[['normal','Regular'],['radiant','Radiant']];
+  return `<div class="panel trade-picker-card" style="display:flex;gap:12px;align-items:flex-start;margin:8px 0">
+   <div style="width:88px;flex:0 0 88px;aspect-ratio:2/3;border:2px solid ${c.rarity==='Exclusive'?'#b21f2d':'var(--border,#777)'};border-radius:10px;overflow:hidden;background:var(--panel2,#171923);display:flex;align-items:center;justify-content:center">${artworkMarkup(c.design||[])}</div>
+   <div style="flex:1;min-width:0"><div class="row wrap"><b>${esc(c.name||'Unnamed Card')}</b><span class="tag">${esc(c.rarity||'Basic')}</span></div>
+   <small class="muted">#${c.id} · ${esc(c.setName||'')}</small>
+   ${c.description?`<p class="muted" style="margin:5px 0">${esc(c.description)}</p>`:''}
+   <p style="margin:4px 0">Regular value: ${Number(c.value||0).toLocaleString()}${c.radiantValue!==undefined&&c.radiantValue!==null&&c.radiantValue!==''?` · Radiant value: ${Number(c.radiantValue).toLocaleString()}`:''}</p>
+   ${variants.map(([v,label])=>{const owned=tradeQty(a,c.id,v);if(!owned)return '';const current=arr.find(x=>Number(x.id)===Number(c.id)&&x.variant===v)?.count||0;return `<label class="row wrap" style="justify-content:space-between;margin-top:7px"><span>${label} · Owned ${owned}</span><input type="number" min="0" max="${owned}" value="${current}" style="width:82px" data-pick-side="${side}" data-pick-id="${c.id}" data-pick-variant="${v}"></label>`}).join('')}
+   </div></div>`;
+ }).join('')}</div>`;
+}
+function openTradeInventoryPicker(side){
+ const d=window._tradeDraft,account=side==='give'?activeAccount():state.accounts.find(a=>a.id===d.targetId);
+ if(!d||!account)return;
+ const label=side==='give'?'Choose cards you will give':'Choose cards you want from the other account';
+ modal(`<div class="row wrap"><h2>${label}</h2><button class="star-close" onclick="tradeComposerModal()">← Back</button></div>
+ <p class="muted">Select the quantity of each card version. Regular and Radiant copies are listed separately.</p>
+ <div style="max-height:62vh;overflow:auto;padding-right:4px">${tradePickerMarkup(account,side)}</div>
+ <button class="btn" style="width:100%;margin-top:12px" onclick="saveTradePicker('${side}')">Add Selected Cards</button>`);
+}
+function saveTradePicker(side){
+ const d=window._tradeDraft,account=side==='give'?activeAccount():state.accounts.find(a=>a.id===d.targetId),arr=side==='give'?d.giveCards:d.wantCards;
+ if(!d||!account)return;
+ const next=[];
+ document.querySelectorAll('[data-pick-side="'+side+'"]').forEach(el=>{
+  const id=Number(el.dataset.pickId),variant=el.dataset.pickVariant,max=tradeQty(account,id,variant);
+  const count=Math.min(max,Math.max(0,Math.floor(Number(el.value)||0)));
+  if(count)next.push({id,variant,count});
+ });
+ if(side==='give')d.giveCards=next;else d.wantCards=next;
+ tradeComposerModal();
+}
+function tradeComposerModal(){
+ const d=window._tradeDraft,from=activeAccount(),to=state.accounts.find(a=>a.id===d?.targetId);
+ if(!from||!to)return;
+ const cardSummary=(items)=>items.length?items.map(x=>{const c=cardById(x.id);return `<div class="row wrap" style="justify-content:space-between"><span>${esc(c?.name||'Unknown card')} · ${x.variant==='radiant'?'Radiant':'Regular'}</span><b>×${x.count}</b></div>`}).join(''):'<p class="muted">No cards selected yet.</p>';
+ modal(`<div class="row wrap"><h2>Propose Trade</h2><button class="star-close" onclick="closeModal()">✦</button></div>
+ <p>Trading with <b>${esc(to.name)}</b>. Use one button for each side to browse that account's inventory.</p>
+ <div class="trade-sides">
+ <section class="panel"><h3>You Give</h3>${cardSummary(d.giveCards)}<button class="btn soft" style="width:100%;margin:8px 0" onclick="openTradeInventoryPicker('give')">＋ Select Cards from My Inventory</button>
+ <div class="field"><label>STELLAR FRACTURES TO GIVE</label><input id="giveFractures" type="number" min="0" max="${Math.max(0,fractures())}" value="${d.giveFractures}"></div></section>
+ <section class="panel"><h3>You Want</h3>${cardSummary(d.wantCards)}<button class="btn soft" style="width:100%;margin:8px 0" onclick="openTradeInventoryPicker('want')">＋ Select Cards from Their Inventory</button>
+ <div class="field"><label>STELLAR FRACTURES YOU WANT</label><input id="wantFractures" type="number" min="0" max="${Number(to.stellarFractures||0)}" value="${d.wantFractures}"></div></section></div>
+ ${state.tradeValueComparison?`<div class="notice" style="margin-top:10px">Your card value: ${tradeValue(from,d.giveCards).toLocaleString()}<br>Their requested card value: ${tradeValue(to,d.wantCards).toLocaleString()}<br><small>Fractures are shown separately. Unequal trades are allowed.</small></div>`:''}
+ <button class="btn" style="width:100%;margin-top:12px" onclick="sendTradeOffer()">Send Trade Invitation</button>`);
+ document.getElementById('giveFractures').onchange=e=>d.giveFractures=Math.max(0,Math.floor(Number(e.target.value)||0));
+ document.getElementById('wantFractures').onchange=e=>d.wantFractures=Math.max(0,Math.floor(Number(e.target.value)||0));
+}
+function cancelStalePendingTrades(){
+ const pending=state.trades.filter(t=>t.status==='pending');
+ for(const t of pending){
+  const receiver=state.accounts.find(a=>a.id===t.to);
+  const sender=state.accounts.find(a=>a.id===t.from);
+  let invalid=!receiver||!sender;
+  if(!invalid){
+   invalid=(t.wantCards||[]).some(x=>tradeQty(receiver,x.id,x.variant)<Number(x.count||0))
+    || Number(receiver.stellarFractures||0)<Number(t.wantFractures||0);
+  }
+  if(invalid){
+   releaseTradeEscrow(t,true);
+   t.status='cancelled';
+   t.cancelReason='Requested items or Stellar Fractures were no longer available.';
+   t.cancelledAt=Date.now();
+   state.tradeHistory.push({...t,status:'Cancelled',date:Date.now(),reason:t.cancelReason});
+  }
+ }
+}
+const _sendTradeOfferV24=sendTradeOffer;
+sendTradeOffer=function(){
+ const d=window._tradeDraft,from=activeAccount(),to=state.accounts.find(a=>a.id===d?.targetId);
+ if(!from||!to)return;
+ d.giveCards=(d.giveCards||[]).filter(x=>x.count>0);d.wantCards=(d.wantCards||[]).filter(x=>x.count>0);
+ if(!d.giveCards.length&&!d.wantCards.length&&!d.giveFractures&&!d.wantFractures){alert('Add something to the trade first.');return}
+ for(const x of d.giveCards)if(tradeQty(from,x.id,x.variant)<x.count){alert('You no longer have enough of one of the cards offered.');return}
+ for(const x of d.wantCards)if(tradeQty(to,x.id,x.variant)<x.count){alert('The other account does not own enough of a requested card.');return}
+ if(d.giveFractures>Number(from.stellarFractures||0)||d.wantFractures>Number(to.stellarFractures||0)){alert('Not enough Stellar Fractures for this offer.');return}
+ _sendTradeOfferV24();
+};
+const _acceptTradeV24=acceptTrade;
+acceptTrade=function(id){
+ const t=state.trades.find(x=>x.id===id&&x.status==='pending');
+ if(!t)return;
+ cancelStalePendingTrades();
+ if(t.status!=='pending'){save();tradeScreen();alert('This trade was automatically cancelled because the requested items are no longer available.');return}
+ _acceptTradeV24(id);
+ if(t.status==='completed'){cancelStalePendingTrades();save();tradeScreen();}
+};
+const _tradeScreenV24=tradeScreen;
+tradeScreen=function(){cancelStalePendingTrades();save();_tradeScreenV24();};
+
+</script></body></html>
